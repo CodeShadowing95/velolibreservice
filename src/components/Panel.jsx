@@ -16,7 +16,7 @@ const TABS = [
 const DOT = { dispo: 'bg-sauge', peu: 'bg-abricot', vide: 'border-2 border-dashed border-galet bg-white' }
 const PAGE = 30
 
-export default function Panel({ city, cities, stations, selected, status, updatedAt, onCity, onSelect, expanded, onToggle, view, onView, mode, elecOnly, onMode, onElec, tripView, pulseView }) {
+export default function Panel({ city, cities, stations, selected, status, updatedAt, onCity, onHome, onSelect, expanded, onToggle, view, onView, mode, elecOnly, onMode, onElec, tripView, pulseView }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -83,11 +83,10 @@ export default function Panel({ city, cities, stations, selected, status, update
             <p className="truncate text-lg font-black leading-tight text-encre">{city.company}</p>
             <p className="truncate text-xs text-encre/80">{city.label}{city.country ? `, ${city.country}` : ''}</p>
           </div>
-          {!city.empty && (
-            <p className="shrink-0 text-right font-roboto text-xs text-encre/80">
-              <span className="block text-base font-medium text-encre">{city.count}</span>stations
-            </p>
-          )}
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            {!city.empty && <p className="font-roboto text-xs text-encre/80"><span className="text-base font-medium text-encre">{city.count}</span> stations</p>}
+            {onHome && <button type="button" onClick={onHome} className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-encre shadow-badge hover:text-sauge">Changer</button>}
+          </div>
         </div>
       )}
 
@@ -234,6 +233,7 @@ Panel.propTypes = {
   status: PropTypes.string.isRequired,
   updatedAt: PropTypes.instanceOf(Date),
   onCity: PropTypes.func.isRequired,
+  onHome: PropTypes.func,
   onSelect: PropTypes.func.isRequired,
   expanded: PropTypes.bool.isRequired,
   onToggle: PropTypes.func.isRequired,

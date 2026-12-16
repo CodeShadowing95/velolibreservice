@@ -4,6 +4,7 @@ import Panel from './components/Panel'
 import StationCard from './components/StationCard'
 import MapControls from './components/MapControls'
 import CityChips from './components/CityChips'
+import Home from './components/Home'
 import { MAPBOX_TOKEN } from './lib/env'
 import { FlightBadge, Intro, Legend, Toast } from './components/Overlays'
 import TripPlanner from './components/TripPlanner'
@@ -35,6 +36,8 @@ export default function App() {
   const initial = useMemo(readUrl, [])
 
   const [cityName, setCityName] = useState(initial.ville || DEFAULT_CITY)
+  // Accueil par compagnie : affiché tant qu'aucune compagnie n'est donnée par l'URL.
+  const [home, setHome] = useState(!initial.ville)
   const [selectedId, setSelectedId] = useState(null)
   const [mapReady, setMapReady] = useState(false)
   const [flight, setFlight] = useState(null)
@@ -136,14 +139,22 @@ export default function App() {
 
   // Premier vol, depuis la vue d'Europe, dès que la carte et les données sont prêtes.
   useEffect(() => {
-    if (started.current || !mapReady || status === 'loading') return
+    if (home || started.current || !mapReady || status === 'loading') return
     started.current = true
     const c = cities.find((x) => x.name === cityName) ?? cities.find((x) => !x.empty)
     if (!c) return
     if (c.name !== cityName) setCityName(c.name)
     const target = initial.station && (byContract.get(c.name) ?? []).find((s) => String(s.number) === initial.station)
     window.setTimeout(() => flyToCity(c, target ? () => selectStation(target) : undefined), 350)
-  }, [mapReady, status, cities, cityName, byContract, initial, flyToCity, selectStation])
+  }, [home, mapReady, status, cities, cityName, byContract, initial, flyToCity, selectStation])
+
+  // Depuis l'accueil : le premier choix déclenche le vol d'ouverture, les suivants un vol normal.
+  const enterCompany = useCallback((c) => {
+    if (!c || c.empty) return
+    setHome(false)
+    if (started.current) chooseCity(c)
+    else setCityName(c.name)
+  }, [chooseCity])
 
   // Calcul du trajet dès que le départ et l'arrivée sont connus.
   useEffect(() => {
@@ -190,12 +201,12 @@ export default function App() {
 
   // URL partageable : ?ville=lyon&station=3011
   useEffect(() => {
-    if (!started.current) return
+    if (!started.current || home) return
     const p = new URLSearchParams()
     p.set('ville', cityName)
     if (selected) p.set('station', String(selected.number))
     window.history.replaceState(null, '', `${window.location.pathname}?${p}`)
-  }, [cityName, selected])
+  }, [cityName, selected, home])
 
   useEffect(() => {
     if (!selectedId) return
@@ -209,8 +220,9 @@ export default function App() {
     return () => window.clearTimeout(t)
   }, [])
 
-  const locate = () => {
-    if (!navigator.geolocation) return notify("La géolocalisation n'est pas disponible sur cet appareil.")
+  // `silent` : recherche lancée d'office à l'ouverture, sans message en cas d'échec.
+  const locate = ({ silent = false } = {}) => {
+    if (!navigator.geolocation) return silent ? undefined : notify("La géolocalisation n'est pas disponible sur cet appareil.")
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -224,19 +236,37 @@ export default function App() {
           const d = distanceKm(p, [s.lng, s.lat])
           if (d < bestKm) { best = s; bestKm = d }
         }
-        if (best && bestKm < 50) selectStation(best)
-        else {
+        if (best && bestKm < 50) {
+          // Depuis l'accueil, on arrive directement sur la station : pas de vol d'ouverture.
+          started.current = true
+          setHome(false)
+          selectStation(best)
+          if (silent) notify(`Station la plus proche de vous : ${best.name}.`)
+        } else if (!silent) {
           getMap()?.flyTo({ center: p, zoom: 13, duration: 2000, essential: false })
           notify(`Aucune station JCDecaux avec ${mode === 'place' ? 'une place libre' : 'un vélo'} à moins de 50 km.`)
         }
       },
       (err) => {
         setLocating(false)
-        notify(err.code === 1 ? 'Autorisez la localisation pour trouver la station la plus proche.' : 'Position introuvable pour le moment.')
+        if (!silent) notify(err.code === 1 ? 'Autorisez la localisation pour trouver la station la plus proche.' : 'Position introuvable pour le moment.')
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     )
   }
+
+  // « Autour de moi » dès l'ouverture, seulement si la localisation a déjà été autorisée :
+  // on ne déclenche jamais la demande d'autorisation sans geste de la personne.
+  const locateRef = useRef(locate)
+  locateRef.current = locate
+  const autoLocated = useRef(false)
+  useEffect(() => {
+    if (autoLocated.current || !home || initial.ville || status !== 'ready') return
+    autoLocated.current = true
+    navigator.permissions?.query({ name: 'geolocation' })
+      .then((p) => { if (p.state === 'granted') locateRef.current({ silent: true }) })
+      .catch(() => {})
+  }, [home, initial, status])
 
   const share = async (s) => {
     const url = `${window.location.origin}${window.location.pathname}?ville=${s.contract}&station=${s.number}`
@@ -259,6 +289,7 @@ export default function App() {
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-[#ECEAE4]">
+      <div inert={home ? '' : undefined} aria-hidden={home || undefined} className="contents">
       <MapView
         mapRef={mapRef}
         styleUrl={styleUrl}
@@ -285,6 +316,7 @@ export default function App() {
         status={status}
         updatedAt={updatedAt}
         onCity={chooseCity}
+        onHome={() => setHome(true)}
         onSelect={selectStation}
         expanded={panelOpen}
         onToggle={() => setPanelOpen((v) => !v)}
@@ -316,7 +348,7 @@ export default function App() {
       <MapControls
         onZoomIn={() => getMap()?.zoomIn({ duration: 400 })}
         onZoomOut={() => getMap()?.zoomOut({ duration: 400 })}
-        onLocate={locate}
+        onLocate={() => locate()}
         locating={locating}
         onRecenter={() => { setSelectedId(null); flyToCity(city) }}
         styleId={styleId}
@@ -324,7 +356,7 @@ export default function App() {
         hiddenOnMobile={panelOpen}
       />
 
-      <CityChips city={city} cities={cities} onCity={chooseCity} hiddenOnMobile={panelOpen} />
+      <CityChips city={city} cities={cities} onCity={chooseCity} onHome={() => setHome(true)} hiddenOnMobile={panelOpen} />
       <FlightBadge flight={flight} />
       <Legend mode={mode} elecOnly={elecOnly} hidden={view === 'pouls'} />
       <StationCard
@@ -336,6 +368,17 @@ export default function App() {
         elecOnly={elecOnly}
         fallback={fallback}
         onSelect={selectStation}
+      />
+      </div>
+      <Home
+        open={home}
+        companies={cities}
+        loading={status === 'loading'}
+        current={started.current ? cityName : undefined}
+        onChoose={enterCompany}
+        onLocate={() => locate()}
+        locating={locating}
+        onClose={started.current ? () => setHome(false) : undefined}
       />
       <Toast message={dataError ?? toast} action={dataError ? 'Réessayer' : null} onAction={retry} />
       <Intro done={introDone} />

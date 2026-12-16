@@ -10,6 +10,7 @@ export default {
       },
       colors: {
         brume: '#F3F1EC',
+        surface: '#FFFFFF',
         encre: '#17212B',
         sauge: { DEFAULT: '#2E6B5E', fonce: '#1F4C42', clair: '#8CC2B3' },
         menthe: '#DCEBE5',

@@ -12,7 +12,7 @@ Arrow.propTypes = { dir: PropTypes.oneOf(['left', 'right']).isRequired }
 
 // Badges des compagnies (Vélo'v, Villo!…) posés sur la carte : chaque badge affiche
 // les stations de la compagnie choisie.
-export default function CityChips({ city, cities, onCity, hiddenOnMobile = false }) {
+export default function CityChips({ city, cities, onCity, onHome, hiddenOnMobile = false }) {
   const [open, setOpen] = useState(false)
   const [edges, setEdges] = useState({ left: false, right: false })
   const ref = useRef(null)
@@ -122,6 +122,11 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
               )
             })}
           </ul>
+          {onHome && (
+            <button type="button" onClick={() => { setOpen(false); onHome() }} className="mt-2 flex h-11 w-full items-center justify-center rounded-xl border border-ligne bg-surface text-sm font-bold hover:border-sauge">
+              Accueil et comparaison des compagnies
+            </button>
+          )}
           {empty.length > 0 && (
             <>
               <p className="etiquette mb-2 mt-3 px-2">Pas de données en ce moment</p>
@@ -142,5 +147,6 @@ CityChips.propTypes = {
   city: PropTypes.object,
   cities: PropTypes.array.isRequired,
   onCity: PropTypes.func.isRequired,
+  onHome: PropTypes.func,
   hiddenOnMobile: PropTypes.bool,
 }
