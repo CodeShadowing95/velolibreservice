@@ -11,7 +11,9 @@ export default async (req) => {
     return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers: { 'content-type': 'application/json' } })
   }
 
-  const key = process.env.JCDECAUX_API_KEY
+  // L'ancien nom VITE_JCDECAUX_API_KEY est lu ici, côté serveur uniquement : aucun code
+  // du front ne le référence, donc Vite ne l'inclut pas dans le bundle.
+  const key = process.env.JCDECAUX_API_KEY || process.env.VITE_JCDECAUX_API_KEY
   if (!key) {
     return new Response(JSON.stringify({ error: 'JCDECAUX_API_KEY manquante' }), { status: 500, headers: { 'content-type': 'application/json' } })
   }

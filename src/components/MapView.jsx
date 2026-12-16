@@ -4,8 +4,9 @@ import Map, { Layer, Marker, Source } from 'react-map-gl'
 import mapboxgl from 'mapbox-gl'
 import { distanceKm } from '../lib/geo'
 import { clusterCountLayer, clusterLayer, countLayer, dotLayer, SOURCE_ID } from '../lib/mapLayers'
+import { MAPBOX_TOKEN } from '../lib/env'
 
-const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN
+const TOKEN = MAPBOX_TOKEN
 const INTERACTIVE = ['clusters', 'station-dot']
 const INITIAL_VIEW = { longitude: 6.5, latitude: 47.5, zoom: 3.4 }
 

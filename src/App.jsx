@@ -3,13 +3,14 @@ import MapView from './components/MapView'
 import Panel from './components/Panel'
 import StationCard from './components/StationCard'
 import MapControls from './components/MapControls'
+import { MAPBOX_TOKEN } from './lib/env'
 import { FlightBadge, Intro, Legend, Toast } from './components/Overlays'
 import { useBikeData } from './hooks/useBikeData'
 import { DEFAULT_CITY } from './lib/cities'
 import { distanceKm, flightDuration, prefersReducedMotion } from './lib/geo'
 import { dotRadius, MAP_STYLES, playWave } from './lib/mapLayers'
 
-const HAS_TOKEN = !!import.meta.env.VITE_MAPBOX_TOKEN
+const HAS_TOKEN = !!MAPBOX_TOKEN
 const isDesktop = () => window.matchMedia('(min-width: 768px)').matches
 
 // Marges de caméra : la carte se centre dans la zone laissée libre par le panneau et la fiche.

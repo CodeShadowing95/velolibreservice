@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react'
 // ce proxy Vite fait la même chose à partir de JCDECAUX_API_KEY (fichier .env).
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const apiKey = env.JCDECAUX_API_KEY || ''
+  const apiKey = env.JCDECAUX_API_KEY || env.VITE_JCDECAUX_API_KEY || ''
 
   return {
     plugins: [react()],
