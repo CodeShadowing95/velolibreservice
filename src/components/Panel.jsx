@@ -1,6 +1,6 @@
 import { useDeferredValue, useId, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
-import { ChevronIcon, Logo, PulseIcon, RouteIcon, SearchIcon, PinIcon } from './Icons'
+import { Logo, PulseIcon, RouteIcon, SearchIcon, PinIcon } from './Icons'
 import ModeToggle from './ModeToggle'
 import { distanceKm, formatKm } from '../lib/geo'
 import { amount, levelOf } from '../lib/availability'
@@ -19,7 +19,6 @@ export default function Panel({ city, cities, stations, selected, status, update
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
-  const [showAllCities, setShowAllCities] = useState(false)
   const [limit, setLimit] = useState(PAGE)
   const deferred = useDeferredValue(query)
   const listId = useId()
@@ -63,8 +62,6 @@ export default function Panel({ city, cities, stations, selected, status, update
     else if (e.key === 'Escape') { setOpen(false) }
   }
 
-  const activeCities = cities.filter((c) => !c.empty)
-  const visibleCities = showAllCities ? cities : activeCities.slice(0, 5)
   const showList = open && results.length > 0
   const time = updatedAt?.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
@@ -152,39 +149,6 @@ export default function Panel({ city, cities, stations, selected, status, update
         <p className="sr-only" aria-live="polite">{deferred.trim().length >= 2 ? `${results.length} résultat${results.length > 1 ? 's' : ''}` : ''}</p>
       </div>
 
-      <section aria-labelledby={`${listId}-villes`} className="flex flex-col gap-2.5">
-        <h2 id={`${listId}-villes`} className="etiquette">Villes</h2>
-        <div className={`defilement flex gap-2 ${showAllCities ? 'max-h-48 flex-wrap overflow-auto' : 'overflow-x-auto md:flex-wrap md:overflow-visible'} -mx-5 px-5 pb-1 md:mx-0 md:px-0`}>
-          {visibleCities.map((c) => {
-            const on = c.name === city?.name
-            return (
-              <button
-                key={c.name}
-                type="button"
-                disabled={c.empty}
-                aria-pressed={on}
-                title={c.empty ? 'Pas de données en ce moment' : `${c.count} stations`}
-                onClick={() => onCity(c)}
-                className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition-colors duration-300
-                  ${on ? 'bg-sauge text-white' : 'border border-ligne bg-white text-encre hover:border-sauge'}
-                  disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:font-normal disabled:text-ardoise`}
-              >
-                {c.label}
-                <span className="font-roboto text-xs font-normal opacity-80">{c.empty ? '·' : c.count}</span>
-              </button>
-            )
-          })}
-          <button
-            type="button"
-            onClick={() => setShowAllCities((v) => !v)}
-            aria-expanded={showAllCities}
-            className="flex h-10 shrink-0 items-center gap-1 rounded-full border border-dashed border-[#C9C4BA] px-3.5 text-sm text-ardoise hover:text-encre"
-          >
-            {showAllCities ? 'Moins' : `+ ${cities.length - Math.min(5, activeCities.length)} villes`}
-            <ChevronIcon width={16} height={16} className={`transition-transform ${showAllCities ? 'rotate-180' : ''}`} />
-          </button>
-        </div>
-      </section>
 
       <section aria-labelledby={`${listId}-stations`} className="flex min-h-0 flex-1 flex-col gap-2">
         <ModeToggle mode={mode} elecOnly={elecOnly} onMode={onMode} onElec={onElec} />
