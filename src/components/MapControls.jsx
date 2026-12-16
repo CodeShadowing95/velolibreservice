@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { LayersIcon, LocateIcon, MinusIcon, PlusIcon, RecenterIcon } from './Icons'
+import { LayersIcon, LocateIcon, MinusIcon, MoonIcon, PlusIcon, RecenterIcon, SunIcon } from './Icons'
 import { MAP_STYLES } from '../lib/mapLayers'
 
 const thumbs = import.meta.glob('../assets/MapStyles/*.webp', { eager: true, query: '?url', import: 'default' })
 const THUMB = { clair: 'light', rues: 'streets', sombre: 'dark', satellite: 'satellite_streets', '3d': 'standard' }
 
-const btn = 'grid h-12 w-12 place-items-center text-encre transition-colors hover:bg-white disabled:opacity-50'
+const btn = 'grid h-12 w-12 place-items-center text-encre transition-colors hover:bg-surface disabled:opacity-50'
 
-export default function MapControls({ onZoomIn, onZoomOut, onLocate, locating, onRecenter, styleId, onStyle, hiddenOnMobile = false }) {
+export default function MapControls({ onZoomIn, onZoomOut, onLocate, locating, onRecenter, styleId, onStyle, theme, onTheme, hiddenOnMobile = false }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
 
@@ -33,6 +33,9 @@ export default function MapControls({ onZoomIn, onZoomOut, onLocate, locating, o
       </button>
       <button type="button" className={`verre ${btn} rounded-2xl shadow-doux`} onClick={onRecenter} aria-label="Recentrer sur la ville">
         <RecenterIcon />
+      </button>
+      <button type="button" className={`verre ${btn} rounded-2xl shadow-doux`} onClick={onTheme} aria-pressed={theme === 'dark'} aria-label="Mode sombre">
+        {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
       </button>
       <div className="relative">
         <button type="button" className={`verre ${btn} rounded-2xl shadow-doux`} onClick={() => setOpen((v) => !v)} aria-label="Style de carte" aria-expanded={open} aria-haspopup="true">
@@ -74,4 +77,6 @@ MapControls.propTypes = {
   onRecenter: PropTypes.func.isRequired,
   styleId: PropTypes.string.isRequired,
   onStyle: PropTypes.func.isRequired,
+  theme: PropTypes.string.isRequired,
+  onTheme: PropTypes.func.isRequired,
 }

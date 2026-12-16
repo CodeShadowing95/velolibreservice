@@ -31,7 +31,7 @@ export default function StationCard({ station, cityLabel, onClose, onShare, mode
   }
 
   const status = !s ? '' : !s.open ? 'Station fermée' : !s.connected ? 'Ouverte · hors connexion' : 'Ouverte · données en direct'
-  const statusColor = s && s.open ? 'text-sauge' : 'text-abricot-texte'
+  const statusColor = s && s.open ? 'text-sauge-fonce' : 'text-abricot-texte'
   const n = s ? amount(s, mode, elecOnly) : 0
   const lastFallback = useRef(null)
   if (station) lastFallback.current = fallback
@@ -68,7 +68,7 @@ export default function StationCard({ station, cityLabel, onClose, onShare, mode
                 <b>{!s.open ? 'Station fermée.' : n === 0 ? `Plus aucun ${need} ici.` : `Un seul ${need} : il peut partir avant vous.`}</b>{' '}
                 Plan B : <b>{plan.station.name}</b> à {formatKm(plan.km)}, {plan.n} {unit(mode, elecOnly, plan.n)}.
               </p>
-              <button type="button" onClick={() => onSelect(plan.station)} className="h-9 shrink-0 rounded-full bg-encre px-4 text-sm font-bold text-white hover:bg-encre/85">
+              <button type="button" onClick={() => onSelect(plan.station)} className="h-9 shrink-0 rounded-full bg-encre px-4 text-sm font-bold text-brume hover:bg-encre/85">
                 Y aller
               </button>
             </div>
@@ -81,10 +81,10 @@ export default function StationCard({ station, cityLabel, onClose, onShare, mode
               <Stat value={s.stands} label="places libres" tone={mode === 'place' ? 'menthe' : undefined} />
             </div>
             <div className="flex gap-2.5 sm:flex-col sm:justify-center">
-              <a href={route} target="_blank" rel="noopener noreferrer" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-sauge px-5 text-[15px] font-bold text-white hover:bg-sauge-fonce">
+              <a href={route} target="_blank" rel="noopener noreferrer" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-sauge px-5 text-[15px] font-bold text-white hover:bg-sauge/85">
                 <RouteIcon width={18} height={18} /> Itinéraire
               </a>
-              <button type="button" onClick={share} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-ligne bg-white px-5 text-[15px] font-bold hover:border-sauge">
+              <button type="button" onClick={share} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-ligne bg-surface px-5 text-[15px] font-bold hover:border-sauge">
                 <ShareIcon width={18} height={18} /> {copied ? 'Lien copié' : 'Partager'}
               </button>
             </div>

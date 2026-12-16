@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import CompanyLogo from './CompanyLogo'
-import { ChevronIcon, CloseIcon, LocateIcon, Logo, SearchIcon } from './Icons'
+import { ChevronIcon, CloseIcon, LocateIcon, Logo, MoonIcon, SearchIcon, SunIcon } from './Icons'
 import { normalize } from '../lib/search'
 import { percent, sortCompanies } from '../lib/stats'
 
@@ -72,7 +72,7 @@ function Compare({ companies, onChoose }) {
 Compare.propTypes = { companies: PropTypes.array.isRequired, onChoose: PropTypes.func.isRequired }
 
 // Accueil : on choisit d'abord sa compagnie, puis on voit ses stations sur la carte.
-export default function Home({ open, companies, loading, current, onChoose, onLocate, locating, onClose }) {
+export default function Home({ open, companies, loading, current, onChoose, onLocate, locating, onClose, theme, onTheme }) {
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState('liste')
   const id = useId()
@@ -97,7 +97,7 @@ export default function Home({ open, companies, loading, current, onChoose, onLo
 
   const tabBtn = (key, label) => (
     <button type="button" role="tab" id={`${id}-tab-${key}`} aria-selected={tab === key} aria-controls={`${id}-vue`} onClick={() => setTab(key)}
-      className={`h-10 rounded-xl px-5 text-sm font-bold transition-colors duration-300 ${tab === key ? 'bg-surface text-encre shadow-doux' : 'text-ardoise hover:text-encre'}`}>
+      className={`h-10 rounded-xl px-5 text-sm font-bold transition-colors duration-300 ${tab === key ? 'bg-pastille text-encre shadow-doux' : 'text-ardoise hover:text-encre'}`}>
       {label}
     </button>
   )
@@ -119,6 +119,9 @@ export default function Home({ open, companies, loading, current, onChoose, onLo
             <p className="text-[19px] font-black leading-tight tracking-[-0.01em]">Bikemapper</p>
             <p className="font-roboto text-xs text-ardoise">Vélos en libre-service, en direct</p>
           </div>
+          <button type="button" onClick={onTheme} aria-pressed={theme === 'dark'} aria-label="Mode sombre" className="grid h-11 w-11 place-items-center rounded-full border border-ligne bg-surface shadow-badge hover:border-sauge">
+            {theme === 'dark' ? <SunIcon width={18} height={18} /> : <MoonIcon width={18} height={18} />}
+          </button>
           {onClose && (
             <button type="button" onClick={onClose} className="flex h-11 items-center gap-2 rounded-full border border-ligne bg-surface px-4 text-sm font-bold shadow-badge hover:border-sauge">
               <CloseIcon width={16} height={16} /> Retour à la carte
@@ -141,7 +144,7 @@ export default function Home({ open, companies, loading, current, onChoose, onLo
             <label htmlFor={`${id}-q`} className="sr-only">Filtrer par compagnie, ville ou pays</label>
             <input id={`${id}-q`} type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" placeholder="Vélo'v, Villo!, Séville, Irlande…" className="min-w-0 flex-1 bg-transparent text-[16px] text-encre outline-none placeholder:text-ardoise" />
           </div>
-          <button type="button" onClick={onLocate} disabled={loading || locating} className="flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-sauge px-6 text-[15px] font-bold text-white hover:bg-sauge-fonce disabled:opacity-60">
+          <button type="button" onClick={onLocate} disabled={loading || locating} className="flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-sauge px-6 text-[15px] font-bold text-white hover:bg-sauge/85 disabled:opacity-60">
             <LocateIcon className={locating ? 'anim-respire' : ''} /> {locating ? 'Recherche…' : 'Autour de moi'}
           </button>
           <div role="tablist" aria-label="Affichage" className="flex gap-1 self-start rounded-2xl bg-ligne/60 p-1 md:self-auto">
@@ -168,7 +171,7 @@ export default function Home({ open, companies, loading, current, onChoose, onLo
                           <span className="block truncate text-xl font-black leading-tight tracking-[-0.01em]">{c.company}</span>
                           <span className="block truncate text-sm text-ardoise">{c.label}{c.country ? `, ${c.country}` : ''}</span>
                         </span>
-                        <ChevronIcon className="-rotate-90 shrink-0 text-galet transition-transform duration-300 group-hover:translate-x-1 group-hover:text-sauge" />
+                        <ChevronIcon className="-rotate-90 shrink-0 text-galet transition-transform duration-300 group-hover:translate-x-1 group-hover:text-sauge-fonce" />
                       </span>
                       <span className="flex gap-5 font-roboto text-xs text-ardoise">
                         <span><strong className="block text-lg font-medium leading-tight text-encre">{nf(c.count)}</strong>stations</span>
@@ -214,6 +217,8 @@ Home.propTypes = {
   current: PropTypes.string,
   onChoose: PropTypes.func.isRequired,
   onLocate: PropTypes.func.isRequired,
+  theme: PropTypes.string.isRequired,
+  onTheme: PropTypes.func.isRequired,
   locating: PropTypes.bool,
   onClose: PropTypes.func,
 }

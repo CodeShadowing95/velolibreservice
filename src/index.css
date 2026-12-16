@@ -3,18 +3,46 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --brume: 243 241 236;
+    --surface: 255 255 255;
+    --pastille: 255 255 255;
+    --encre: 23 33 43;
+    --sauge: 46 107 94;
+    --sauge-fonce: 31 76 66;
+    --menthe: 220 235 229;
+    --abricot-texte: 154 84 25;
+    --galet: 154 163 173;
+    --ardoise: 91 102 115;
+    --ligne: 226 222 214;
+  }
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --brume: 11 24 30;
+    --surface: 27 37 45;
+    --pastille: 52 67 78;
+    --encre: 232 238 241;
+    --sauge: 47 126 110;
+    --sauge-fonce: 154 216 199;
+    --menthe: 31 58 53;
+    --abricot-texte: 240 181 126;
+    --galet: 111 123 134;
+    --ardoise: 163 174 184;
+    --ligne: 43 54 64;
+  }
   html, body, #root { height: 100%; }
   body {
     @apply bg-brume font-lato text-encre antialiased;
     margin: 0;
   }
-  :focus-visible { outline: 3px solid #2E6B5E; outline-offset: 2px; }
+  :focus-visible { outline: 3px solid rgb(var(--sauge-fonce)); outline-offset: 2px; }
   button { -webkit-tap-highlight-color: transparent; }
 }
 
 @layer components {
   .verre {
-    background: rgba(255, 255, 255, 0.82);
+    background: rgb(var(--surface) / 0.82);
     -webkit-backdrop-filter: blur(18px) saturate(1.2);
     backdrop-filter: blur(18px) saturate(1.2);
   }
@@ -23,7 +51,7 @@
   }
   .defilement {
     scrollbar-width: thin;
-    scrollbar-color: #C9C4BA transparent;
+    scrollbar-color: rgb(var(--galet) / .6) transparent;
   }
   .sr-only-focusable:not(:focus) {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);

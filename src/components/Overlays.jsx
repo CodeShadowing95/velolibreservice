@@ -26,7 +26,7 @@ export function FlightBadge({ flight }) {
   return (
     <div
       role="status"
-      className={`pointer-events-none absolute left-1/2 top-4 z-20 flex h-11 -translate-x-1/2 items-center gap-2.5 rounded-full bg-encre/90 px-[18px] text-[15px] font-bold text-white transition-[opacity,transform] duration-500 ease-doux max-md:top-auto max-md:bottom-[228px] md:top-[84px] ${flight ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'}`}
+      className={`pointer-events-none absolute left-1/2 top-4 z-20 flex h-11 -translate-x-1/2 items-center gap-2.5 rounded-full bg-encre/90 px-[18px] text-[15px] font-bold text-brume transition-[opacity,transform] duration-500 ease-doux max-md:top-auto max-md:bottom-[228px] md:top-[84px] ${flight ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'}`}
     >
       {flight && (
         <>
@@ -57,13 +57,13 @@ export function Toast({ message, action, onAction }) {
   return (
     <div
       role="alert"
-      className={`pointer-events-auto absolute left-1/2 top-[68px] z-40 md:top-[84px] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-encre px-4 py-3 text-sm text-white shadow-fiche transition-[opacity,transform] duration-500 ease-doux ${message ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-3 opacity-0'}`}
+      className={`pointer-events-auto absolute left-1/2 top-[68px] z-40 md:top-[84px] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-encre px-4 py-3 text-sm text-brume shadow-fiche transition-[opacity,transform] duration-500 ease-doux ${message ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-3 opacity-0'}`}
     >
       {message && (
         <>
           <AlertIcon width={18} height={18} className="shrink-0 text-abricot" />
           <span>{message}</span>
-          {action && <button type="button" onClick={onAction} className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 font-bold hover:bg-white/25">{action}</button>}
+          {action && <button type="button" onClick={onAction} className="shrink-0 rounded-full bg-brume/15 px-3 py-1.5 font-bold hover:bg-brume/25">{action}</button>}
         </>
       )}
     </div>

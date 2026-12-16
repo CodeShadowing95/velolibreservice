@@ -119,7 +119,7 @@ export default function MapView({ mapRef, styleUrl, stations, waveCenter, select
 
       {origin && view === 'trajet' && (
         <Marker longitude={origin.coord[0]} latitude={origin.coord[1]} anchor="center">
-          <span className="block h-5 w-5 rounded-full border-4 border-encre bg-white shadow-doux" role="img" aria-label={`Départ : ${origin.label}`} />
+          <span className="block h-5 w-5 rounded-full border-4 border-nuit bg-white shadow-doux" role="img" aria-label={`Départ : ${origin.label}`} />
         </Marker>
       )}
       {dest && view === 'trajet' && (
@@ -132,7 +132,7 @@ export default function MapView({ mapRef, styleUrl, stations, waveCenter, select
       )}
       {trip && view === 'trajet' && [
         { s: trip.start, label: 'Prendre ici', cls: 'bg-sauge' },
-        { s: trip.end, label: 'Déposer ici', cls: 'bg-encre' },
+        { s: trip.end, label: 'Déposer ici', cls: 'bg-nuit' },
       ].filter((x) => x.s.id !== selected?.id).map(({ s, label, cls }) => (
         <Marker key={s.id} longitude={s.lng} latitude={s.lat} anchor="bottom" offset={[0, -10]} style={{ zIndex: 4 }}>
           <button type="button" onClick={() => onSelect(byId.get(s.id) ?? s)} className={`rounded-full border-2 border-white px-2.5 py-1 text-xs font-bold text-white shadow-doux ${cls}`}>
@@ -147,7 +147,7 @@ export default function MapView({ mapRef, styleUrl, stations, waveCenter, select
             type="button"
             onClick={() => onSelect(selected)}
             aria-label={`${selected.name}, station sélectionnée`}
-            className="relative isolate flex h-11 min-w-11 -translate-y-1.5 items-center justify-center rounded-full border-[3px] border-white bg-encre px-3 font-roboto text-[17px] font-bold text-white shadow-[0_12px_28px_rgba(23,33,43,.32)]"
+            className="relative isolate flex h-11 min-w-11 -translate-y-1.5 items-center justify-center rounded-full border-[3px] border-white bg-nuit px-3 font-roboto text-[17px] font-bold text-white shadow-[0_12px_28px_rgba(23,33,43,.32)]"
           >
             <span key={selected.id} className="anim-halo absolute -inset-1.5 -z-10 rounded-full bg-sauge" aria-hidden="true" />
             {amount(selected, mode, elecOnly)}

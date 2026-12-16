@@ -58,7 +58,7 @@ export default function CityChips({ city, cities, onCity, onHome, hiddenOnMobile
 
   // Chaque badge porte sa propre ombre ; la rangée n'en a aucune.
   const chip = (on, logo = true) => `flex h-10 shrink-0 items-center gap-2 rounded-full ${logo ? 'pl-1.5 pr-4' : 'px-4'} text-sm font-bold shadow-badge transition-colors duration-300
-    ${on ? 'bg-sauge text-white' : 'verre text-encre hover:bg-white'}`
+    ${on ? 'bg-sauge text-white' : 'verre text-encre hover:bg-surface'}`
 
   if (!cities.length) return null
 
@@ -96,7 +96,7 @@ export default function CityChips({ city, cities, onCity, onHome, hiddenOnMobile
           onClick={() => scrollBy(dir === 'left' ? -1 : 1)}
           aria-label={dir === 'left' ? 'Compagnies précédentes' : 'Compagnies suivantes'}
           tabIndex={-1}
-          className={`verre absolute top-0 grid h-10 w-10 place-items-center rounded-full text-encre shadow-badge transition-opacity duration-300 hover:bg-white ${dir === 'left' ? 'left-0' : 'right-0'} ${edges[dir] ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+          className={`verre absolute top-0 grid h-10 w-10 place-items-center rounded-full text-encre shadow-badge transition-opacity duration-300 hover:bg-surface ${dir === 'left' ? 'left-0' : 'right-0'} ${edges[dir] ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
         >
           <Arrow dir={dir} />
         </button>
@@ -110,7 +110,7 @@ export default function CityChips({ city, cities, onCity, onHome, hiddenOnMobile
               const on = c.name === city?.name
               return (
                 <li key={c.name}>
-                  <button type="button" aria-pressed={on} onClick={() => choose(c)} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-200 ${on ? 'bg-sauge text-white' : 'hover:bg-white'}`}>
+                  <button type="button" aria-pressed={on} onClick={() => choose(c)} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-200 ${on ? 'bg-sauge text-white' : 'hover:bg-surface'}`}>
                     <CompanyLogo name={c.name} size="md" className="border border-ligne" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-bold">{c.company}</span>
@@ -132,7 +132,7 @@ export default function CityChips({ city, cities, onCity, onHome, hiddenOnMobile
               <p className="etiquette mb-2 mt-3 px-2">Pas de données en ce moment</p>
               <div className="flex flex-wrap gap-2 px-2 pb-1">
                 {empty.map((c) => (
-                  <span key={c.name} className="flex h-9 items-center rounded-full border border-dashed border-[#C9C4BA] px-3.5 text-sm text-ardoise">{c.company === c.label ? c.label : `${c.company} · ${c.label}`}</span>
+                  <span key={c.name} className="flex h-9 items-center rounded-full border border-dashed border-galet px-3.5 text-sm text-ardoise">{c.company === c.label ? c.label : `${c.company} · ${c.label}`}</span>
                 ))}
               </div>
             </>

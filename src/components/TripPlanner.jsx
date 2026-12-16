@@ -84,7 +84,7 @@ function PlaceField({ label, icon, value, onChange, city, stations, allowMyPosit
         )}
       </div>
       {show && (
-        <ul id={`${id}-list`} role="listbox" className="defilement absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-auto rounded-2xl border border-ligne bg-white p-1.5 shadow-fiche">
+        <ul id={`${id}-list`} role="listbox" className="defilement absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-auto rounded-2xl border border-ligne bg-surface p-1.5 shadow-fiche">
           {results.map((r, i) => (
             <li
               key={r.id}
@@ -134,7 +134,7 @@ function Stop({ station, live, n, what, label, onSelect, tone }) {
   return (
     <li className="relative">
       <button type="button" onClick={() => onSelect(live ?? station)} className="flex w-full items-center gap-3 rounded-xl py-1.5 pl-1 text-left hover:bg-brume">
-        <span className={`z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full text-white ${tone}`}>{what === 'place' ? <ParkingIcon width={15} height={15} /> : <BikeIcon width={15} height={15} />}</span>
+        <span className={`z-10 grid h-7 w-7 shrink-0 place-items-center rounded-full ${tone}`}>{what === 'place' ? <ParkingIcon width={15} height={15} /> : <BikeIcon width={15} height={15} />}</span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-bold text-encre">{station.name}</span>
           <span className={`font-roboto text-xs ${empty ? 'font-bold text-abricot-texte' : 'text-ardoise'}`}>{n} {label} en ce moment</span>
@@ -155,7 +155,7 @@ export default function TripPlanner({ city, stations, elecOnly, origin, dest, tr
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {r && trip.status === 'ready' && (
-        <div className="rounded-2xl border border-ligne bg-white p-4" aria-live="polite">
+        <div className="rounded-2xl border border-ligne bg-surface p-4" aria-live="polite">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[26px] font-black leading-none tracking-[-0.01em]">≈ {formatMin(r.duration)}</p>
             <span className="font-roboto text-sm text-ardoise">{formatKm(r.distance / 1000)}</span>
@@ -165,16 +165,16 @@ export default function TripPlanner({ city, stations, elecOnly, origin, dest, tr
           )}
           <ol className="relative mt-3 flex flex-col before:absolute before:bottom-4 before:left-[18px] before:top-4 before:w-0.5 before:bg-ligne">
             <Leg icon={<WalkIcon width={15} height={15} />}>{formatMin(r.legs[0].duration)} à pied</Leg>
-            <Stop station={r.start} live={liveStart} n={nStart} what="velo" label={unit('velo', elecOnly, nStart)} onSelect={onSelect} tone="bg-sauge" />
+            <Stop station={r.start} live={liveStart} n={nStart} what="velo" label={unit('velo', elecOnly, nStart)} onSelect={onSelect} tone="bg-sauge text-white" />
             <Leg icon={<BikeIcon width={15} height={15} />}>{formatMin(r.legs[1].duration)} à vélo · {formatKm(r.legs[1].distance / 1000)}</Leg>
-            <Stop station={r.end} live={liveEnd} n={nEnd} what="place" label={nEnd > 1 ? 'places libres' : 'place libre'} onSelect={onSelect} tone="bg-encre" />
+            <Stop station={r.end} live={liveEnd} n={nEnd} what="place" label={nEnd > 1 ? 'places libres' : 'place libre'} onSelect={onSelect} tone="bg-encre text-brume" />
             <Leg icon={<WalkIcon width={15} height={15} />}>{formatMin(r.legs[2].duration)} à pied</Leg>
           </ol>
           {(nStart === 0 || nEnd === 0) && (
             <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-abricot/15 px-3 py-2.5 text-sm">
               <AlertIcon width={16} height={16} className="shrink-0 text-abricot-texte" />
               <span className="flex-1">{nStart === 0 ? 'Plus de vélo à la station de départ.' : "Plus de place à la station d'arrivée."}</span>
-              <button type="button" onClick={onRetry} className="font-bold text-sauge hover:underline">Recalculer</button>
+              <button type="button" onClick={onRetry} className="font-bold text-sauge-fonce hover:underline">Recalculer</button>
             </div>
           )}
           {r.legs.some((l) => l.approx) && <p className="mt-2 font-roboto text-[11px] text-ardoise">Durées estimées à vol d&apos;oiseau : itinéraire détaillé indisponible.</p>}
@@ -182,21 +182,21 @@ export default function TripPlanner({ city, stations, elecOnly, origin, dest, tr
       )}
 
       <div className="relative flex flex-col gap-2">
-        <PlaceField label="Départ" icon={<span className="block h-3 w-3 rounded-full border-[3px] border-encre bg-white" />} value={origin} onChange={onOrigin} city={city} stations={stations} allowMyPosition placeholder="D'où partez-vous ?" />
+        <PlaceField label="Départ" icon={<span className="block h-3 w-3 rounded-full border-[3px] border-encre bg-surface" />} value={origin} onChange={onOrigin} city={city} stations={stations} allowMyPosition placeholder="D'où partez-vous ?" />
         <PlaceField label="Arrivée" icon={<PinIcon width={18} height={18} className="text-encre" />} value={dest} onChange={onDest} city={city} stations={stations} placeholder={city ? `Où allez-vous à ${city.label} ?` : 'Où allez-vous ?'} />
         <button
           type="button"
           onClick={onSwap}
           aria-label="Inverser départ et arrivée"
           disabled={!origin && !dest}
-          className="absolute right-12 top-1/2 z-10 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-ligne bg-white text-ardoise shadow-doux hover:text-encre disabled:opacity-0"
+          className="absolute right-12 top-1/2 z-10 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full border border-ligne bg-surface text-ardoise shadow-doux hover:text-encre disabled:opacity-0"
         >
           <SwapIcon width={15} height={15} />
         </button>
       </div>
 
       {trip.status === 'loading' && (
-        <p role="status" className="anim-respire rounded-2xl bg-white/70 px-4 py-3 text-sm text-ardoise">Recherche des meilleures stations…</p>
+        <p role="status" className="anim-respire rounded-2xl bg-surface/70 px-4 py-3 text-sm text-ardoise">Recherche des meilleures stations…</p>
       )}
       {trip.status === 'error' && (
         <p role="alert" className="flex items-start gap-2.5 rounded-2xl bg-abricot/15 px-4 py-3 text-sm">

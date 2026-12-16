@@ -12,6 +12,7 @@ import PulsePanel from './components/PulsePanel'
 import { amount, fallbackFor } from './lib/availability'
 import { planTrip } from './lib/trip'
 import { useBikeData } from './hooks/useBikeData'
+import { initialTheme, useTheme } from './hooks/useTheme'
 import { DEFAULT_CITY } from './lib/cities'
 import { bounds, distanceKm, flightDuration, prefersReducedMotion } from './lib/geo'
 import { dotRadius, MAP_STYLES, playWave } from './lib/mapLayers'
@@ -42,7 +43,8 @@ export default function App() {
   const [mapReady, setMapReady] = useState(false)
   const [flight, setFlight] = useState(null)
   const [waveCenter, setWaveCenter] = useState(null)
-  const [styleId, setStyleId] = useState(() => localStorage.getItem('bm-style') || 'clair')
+  const [styleId, setStyleId] = useState(() => localStorage.getItem('bm-style') || (initialTheme() === 'dark' ? 'sombre' : 'clair'))
+  const [theme, toggleTheme] = useTheme()
   const [panelOpen, setPanelOpen] = useState(false)
   const [toast, setToast] = useState(null)
   const [userPos, setUserPos] = useState(null)
@@ -284,11 +286,19 @@ export default function App() {
     localStorage.setItem('bm-style', id)
   }
 
+  // Le fond de carte suit le thème, sauf si un autre style (rues, satellite, 3D) a été choisi.
+  const changeTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    if (next === 'dark' && styleId === 'clair') changeStyle('sombre')
+    if (next === 'light' && styleId === 'sombre') changeStyle('clair')
+    toggleTheme()
+  }
+
   const introDone = ((mapReady || !HAS_TOKEN) && status !== 'loading') || timedOut
   const dataError = status === 'error' ? 'Impossible de charger les stations JCDecaux.' : null
 
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-[#ECEAE4]">
+    <main className="relative h-dvh w-full overflow-hidden bg-brume">
       <div inert={home ? '' : undefined} aria-hidden={home || undefined} className="contents">
       <MapView
         mapRef={mapRef}
@@ -353,6 +363,8 @@ export default function App() {
         onRecenter={() => { setSelectedId(null); flyToCity(city) }}
         styleId={styleId}
         onStyle={changeStyle}
+        theme={theme}
+        onTheme={changeTheme}
         hiddenOnMobile={panelOpen}
       />
 
@@ -378,6 +390,8 @@ export default function App() {
         onChoose={enterCompany}
         onLocate={() => locate()}
         locating={locating}
+        theme={theme}
+        onTheme={changeTheme}
         onClose={started.current ? () => setHome(false) : undefined}
       />
       <Toast message={dataError ?? toast} action={dataError ? 'Réessayer' : null} onAction={retry} />

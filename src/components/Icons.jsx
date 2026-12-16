@@ -26,6 +26,8 @@ export const PlayIcon = I(<path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor"
 export const PauseIcon = I(<><path d="M8 5v14M16 5v14" strokeWidth="3" /></>)
 export const SwapIcon = I(<><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" /></>)
 export const PulseIcon = I(<path d="M3 12h4l2.5-6 5 12 2.5-6h4" />)
+export const SunIcon = I(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>)
+export const MoonIcon = I(<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />)
 export const PinIcon = I(<><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></>)
 
 export function Logo({ size = 36, animated = false }) {
