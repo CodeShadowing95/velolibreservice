@@ -5,6 +5,7 @@ import CompanyLogo from './CompanyLogo'
 import ModeToggle from './ModeToggle'
 import { distanceKm, formatKm } from '../lib/geo'
 import { amount, levelOf } from '../lib/availability'
+import { search } from '../lib/search'
 
 const TABS = [
   { id: 'stations', label: 'Stations', Icon: PinIcon },
@@ -12,7 +13,6 @@ const TABS = [
   { id: 'pouls', label: 'Pouls', Icon: PulseIcon },
 ]
 
-const normalize = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const DOT = { dispo: 'bg-sauge', peu: 'bg-abricot', vide: 'border-2 border-dashed border-galet bg-white' }
 const PAGE = 30
 
@@ -32,21 +32,10 @@ export default function Panel({ city, cities, stations, selected, status, update
       .map(({ s, d }) => ({ ...s, dist: d }))
   }, [stations, city])
 
-  // Suggestions : stations de la compagnie courante, puis autres compagnies (par nom
-  // ou par ville), insensible aux accents.
-  const results = useMemo(() => {
-    const q = normalize(deferred.trim())
-    if (q.length < 2) return []
-    const st = sorted
-      .filter((s) => normalize(`${s.name} ${s.address}`).includes(q))
-      .slice(0, 7)
-      .map((s) => ({ type: 'station', key: s.id, label: s.name, sub: s.address || 'Adresse non renseignée', item: s }))
-    const ct = cities
-      .filter((c) => normalize(`${c.company} ${c.label}`).includes(q) && c.name !== city?.name)
-      .slice(0, 3)
-      .map((c) => ({ type: 'city', key: c.name, label: c.company, sub: c.empty ? `${c.label} · pas de données en ce moment` : `${c.label} · ${c.count} stations`, item: c, disabled: c.empty }))
-    return [...st, ...ct]
-  }, [deferred, sorted, cities, city])
+  const results = useMemo(
+    () => search(deferred, { stations: sorted, companies: cities, current: city?.name }),
+    [deferred, sorted, cities, city],
+  )
 
   const choose = (r) => {
     if (!r || r.disabled) return

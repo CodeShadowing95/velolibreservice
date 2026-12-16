@@ -16,6 +16,13 @@ export function unit(mode, elecOnly, n) {
   return elecOnly ? `vélo${p} électrique${p}` : `vélo${p}`
 }
 
+// Plan B : quand la station choisie n'a plus (ou presque plus) ce qu'on cherche,
+// la station la plus proche, à 3 km au plus, qui en a au moins deux.
+export function fallbackFor(selected, stations, { mode = 'velo', elecOnly = false } = {}) {
+  if (!selected || amount(selected, mode, elecOnly) > 1) return null
+  return nearestWith(stations, [selected.lng, selected.lat], { mode, elecOnly, exclude: selected.id, min: 2, maxKm: 3 })
+}
+
 // Stations les plus proches d'un point qui ont au moins `min` vélos (ou places).
 export function nearestWith(stations, coord, { mode = 'velo', elecOnly = false, exclude = null, min = 1, limit = 1, maxKm = Infinity } = {}) {
   const out = []

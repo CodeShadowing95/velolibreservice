@@ -8,7 +8,7 @@ import { MAPBOX_TOKEN } from './lib/env'
 import { FlightBadge, Intro, Legend, Toast } from './components/Overlays'
 import TripPlanner from './components/TripPlanner'
 import PulsePanel from './components/PulsePanel'
-import { amount, nearestWith } from './lib/availability'
+import { amount, fallbackFor } from './lib/availability'
 import { planTrip } from './lib/trip'
 import { useBikeData } from './hooks/useBikeData'
 import { DEFAULT_CITY } from './lib/cities'
@@ -61,8 +61,7 @@ export default function App() {
   const selected = selectedId ? stations.find((s) => s.id === selectedId) ?? null : null
   // Plan B : si la station choisie n'a plus (ou presque plus) ce qu'on cherche.
   const fallback = useMemo(() => {
-    if (!selected || amount(selected, mode, elecOnly) > 1) return null
-    return nearestWith(cityStations.length ? cityStations : stations, [selected.lng, selected.lat], { mode, elecOnly, exclude: selected.id, min: 2, maxKm: 3 })
+    return fallbackFor(selected, cityStations.length ? cityStations : stations, { mode, elecOnly })
   }, [selected, cityStations, stations, mode, elecOnly])
   const styleUrl = (MAP_STYLES.find((s) => s.id === styleId) ?? MAP_STYLES[0]).url
 
