@@ -214,7 +214,7 @@ export default function Panel({ city, cities, stations, selected, status, update
       <footer className="hidden flex-col gap-1 font-roboto text-[11px] leading-relaxed text-ardoise md:flex">
         <span>Données JCDecaux{time ? `, mises à jour à ${time}` : ''}</span>
         <span>
-          Par <a className="underline-offset-2 hover:underline" href="https://patricknamegni.vercel.app/" target="_blank" rel="noopener noreferrer">Patrick Namegni</a>
+          Par <a className="underline-offset-2 hover:underline" href="https://patrktech.com" target="_blank" rel="noopener noreferrer">Patrick Namegni</a>
           {' · '}
           <a className="underline-offset-2 hover:underline" href="https://github.com/CodeShadowing95/velolibreservice" target="_blank" rel="noopener noreferrer">Code source sur GitHub</a>
         </span>

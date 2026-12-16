@@ -50,4 +50,4 @@ Le front appelle `/api/jcdecaux/vls/v3/...` :
 
 ## Crédits
 
-Conception et développement : Patrick Namegni. Données : API JCDecaux. Fond de carte : Mapbox.
+Conception et développement : [Patrick Namegni](https://patrktech.com). Données : API JCDecaux. Fond de carte : Mapbox.
