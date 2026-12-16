@@ -2,10 +2,39 @@ import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { ChevronIcon } from './Icons'
 
+const Arrow = ({ dir, ...props }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <path d={dir === 'left' ? 'm15 6-6 6 6 6' : 'm9 6 6 6-6 6'} />
+  </svg>
+)
+Arrow.propTypes = { dir: PropTypes.oneOf(['left', 'right']).isRequired }
+
 // Badges des villes posés sur la carte, à la manière des catégories de Google Maps.
 export default function CityChips({ city, cities, onCity, hiddenOnMobile = false }) {
   const [open, setOpen] = useState(false)
+  const [edges, setEdges] = useState({ left: false, right: false })
   const ref = useRef(null)
+  const rowRef = useRef(null)
+
+  // Flèches visibles seulement quand la rangée dépasse d'un côté ou de l'autre.
+  useEffect(() => {
+    const row = rowRef.current
+    if (!row) return
+    const update = () => setEdges({
+      left: row.scrollLeft > 4,
+      right: row.scrollLeft + row.clientWidth < row.scrollWidth - 4,
+    })
+    update()
+    row.addEventListener('scroll', update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(row)
+    return () => { row.removeEventListener('scroll', update); ro.disconnect() }
+  }, [cities.length])
+
+  const scrollBy = (dir) => {
+    const row = rowRef.current
+    if (row) row.scrollBy({ left: dir * row.clientWidth * 0.7, behavior: 'smooth' })
+  }
   const active = cities.filter((c) => !c.empty)
   const empty = cities.filter((c) => c.empty)
 
@@ -36,7 +65,11 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
       aria-label="Villes"
       className={`absolute left-4 right-[76px] top-4 z-20 transition-opacity duration-300 md:left-[420px] md:right-[96px] md:top-6 md:visible md:opacity-100 ${hiddenOnMobile ? 'invisible opacity-0' : ''}`}
     >
-      <div className="defilement flex gap-2 overflow-x-auto pb-2 [mask-image:linear-gradient(to_right,#000_calc(100%-40px),transparent)] [&::-webkit-scrollbar]:hidden [scrollbar-width:none]">
+      <div
+        ref={rowRef}
+        className="flex gap-2 overflow-x-auto scroll-smooth pb-2 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
+        style={{ maskImage: `linear-gradient(to right, ${edges.left ? 'transparent, #000 56px' : '#000'}, ${edges.right ? '#000 calc(100% - 56px), transparent' : '#000'})` }}
+      >
         {active.map((c) => {
           const on = c.name === city?.name
           return (
@@ -46,11 +79,24 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
             </button>
           )
         })}
-        <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((v) => !v)} className={`${chip(false)} mr-10 font-normal text-ardoise`}>
+        <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((v) => !v)} className={`${chip(false)} font-normal text-ardoise`}>
           Toutes les villes
           <ChevronIcon width={16} height={16} className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
         </button>
       </div>
+
+      {['left', 'right'].map((dir) => (
+        <button
+          key={dir}
+          type="button"
+          onClick={() => scrollBy(dir === 'left' ? -1 : 1)}
+          aria-label={dir === 'left' ? 'Villes précédentes' : 'Villes suivantes'}
+          tabIndex={-1}
+          className={`verre absolute top-0 grid h-10 w-10 place-items-center rounded-full text-encre shadow-doux transition-opacity duration-300 hover:bg-white ${dir === 'left' ? 'left-0' : 'right-0'} ${edges[dir] ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        >
+          <Arrow dir={dir} />
+        </button>
+      ))}
 
       {open && (
         <div className="verre defilement absolute left-0 top-12 max-h-[60dvh] w-[min(420px,100%)] overflow-auto rounded-2xl p-4 shadow-fiche">
