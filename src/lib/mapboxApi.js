@@ -4,9 +4,9 @@ import { MAPBOX_TOKEN } from './env'
 
 const API = 'https://api.mapbox.com'
 
+// Géocodage v5 (mapbox.places) : la v6 refuse les jetons restreints par URL (403).
 export async function geocode(q, { proximity, bbox, signal } = {}) {
-  const u = new URL(`${API}/search/geocode/v6/forward`)
-  u.searchParams.set('q', q)
+  const u = new URL(`${API}/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json`)
   u.searchParams.set('language', 'fr')
   u.searchParams.set('limit', '5')
   u.searchParams.set('autocomplete', 'true')
@@ -17,10 +17,10 @@ export async function geocode(q, { proximity, bbox, signal } = {}) {
   if (!res.ok) throw new Error(`Géocodage : erreur ${res.status}`)
   const json = await res.json()
   return (json.features ?? []).map((f) => ({
-    id: f.properties?.mapbox_id ?? f.id ?? f.properties?.full_address,
-    label: f.properties?.name ?? f.properties?.full_address ?? 'Adresse',
-    sub: f.properties?.place_formatted ?? '',
-    coord: f.geometry.coordinates,
+    id: f.id,
+    label: f.text ?? f.place_name,
+    sub: f.place_name?.startsWith(f.text) ? f.place_name.slice(f.text.length).replace(/^,\s*/, '') : f.place_name ?? '',
+    coord: f.center,
   }))
 }
 
