@@ -1,6 +1,7 @@
 import { useDeferredValue, useId, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Logo, PulseIcon, RouteIcon, SearchIcon, PinIcon } from './Icons'
+import CompanyLogo from './CompanyLogo'
 import ModeToggle from './ModeToggle'
 import { distanceKm, formatKm } from '../lib/geo'
 import { amount, levelOf } from '../lib/availability'
@@ -31,7 +32,8 @@ export default function Panel({ city, cities, stations, selected, status, update
       .map(({ s, d }) => ({ ...s, dist: d }))
   }, [stations, city])
 
-  // Suggestions : stations de la ville courante, puis villes, insensible aux accents.
+  // Suggestions : stations de la compagnie courante, puis autres compagnies (par nom
+  // ou par ville), insensible aux accents.
   const results = useMemo(() => {
     const q = normalize(deferred.trim())
     if (q.length < 2) return []
@@ -40,9 +42,9 @@ export default function Panel({ city, cities, stations, selected, status, update
       .slice(0, 7)
       .map((s) => ({ type: 'station', key: s.id, label: s.name, sub: s.address || 'Adresse non renseignée', item: s }))
     const ct = cities
-      .filter((c) => normalize(c.label).includes(q) && c.name !== city?.name)
+      .filter((c) => normalize(`${c.company} ${c.label}`).includes(q) && c.name !== city?.name)
       .slice(0, 3)
-      .map((c) => ({ type: 'city', key: c.name, label: c.label, sub: c.empty ? 'Pas de données en ce moment' : `${c.count} stations`, item: c, disabled: c.empty }))
+      .map((c) => ({ type: 'city', key: c.name, label: c.company, sub: c.empty ? `${c.label} · pas de données en ce moment` : `${c.label} · ${c.count} stations`, item: c, disabled: c.empty }))
     return [...st, ...ct]
   }, [deferred, sorted, cities, city])
 
@@ -84,6 +86,22 @@ export default function Panel({ city, cities, stations, selected, status, update
         </div>
       </header>
 
+      {city && (
+        <div className="hidden items-center gap-3 rounded-2xl bg-menthe px-4 py-3 md:flex">
+          <CompanyLogo name={city.name} size="lg" />
+          <div className="min-w-0 flex-1">
+            <p className="etiquette text-sauge-fonce">Compagnie</p>
+            <p className="truncate text-lg font-black leading-tight text-encre">{city.company}</p>
+            <p className="truncate text-xs text-encre/80">{city.label}{city.country ? `, ${city.country}` : ''}</p>
+          </div>
+          {!city.empty && (
+            <p className="shrink-0 text-right font-roboto text-xs text-encre/80">
+              <span className="block text-base font-medium text-encre">{city.count}</span>stations
+            </p>
+          )}
+        </div>
+      )}
+
       <div role="tablist" aria-label="Vues" className="flex gap-1 rounded-2xl bg-brume p-1">
         {TABS.map(({ id, label, Icon }) => (
           <button
@@ -106,7 +124,7 @@ export default function Panel({ city, cities, stations, selected, status, update
       {view === 'pouls' && pulseView}
       {view === 'stations' && (<>
       <div className="relative">
-        <label htmlFor={`${listId}-input`} className="sr-only">Rechercher une station ou une ville</label>
+        <label htmlFor={`${listId}-input`} className="sr-only">Rechercher une station ou une compagnie</label>
         <div className="flex h-[50px] items-center gap-2.5 rounded-2xl border border-ligne bg-brume px-4 focus-within:border-sauge">
           <SearchIcon className="shrink-0 text-ardoise" />
           <input
@@ -118,7 +136,7 @@ export default function Panel({ city, cities, stations, selected, status, update
             aria-autocomplete="list"
             aria-activedescendant={showList ? `${listId}-opt-${active}` : undefined}
             autoComplete="off"
-            placeholder={city ? `Une station ou une adresse à ${city.label}` : 'Une station, une ville'}
+            placeholder="Une station ou une compagnie"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setOpen(true); setActive(0) }}
             onFocus={() => setOpen(true)}
@@ -140,7 +158,7 @@ export default function Panel({ city, cities, stations, selected, status, update
                 onMouseEnter={() => setActive(i)}
                 className={`flex cursor-pointer flex-col rounded-xl px-3 py-2 ${i === active ? 'bg-menthe' : ''} ${r.disabled ? 'cursor-not-allowed opacity-60' : ''}`}
               >
-                <span className="text-sm font-bold">{r.type === 'city' ? `Ville · ${r.label}` : r.label}</span>
+                <span className="text-sm font-bold">{r.type === 'city' ? `Compagnie · ${r.label}` : r.label}</span>
                 <span className="truncate text-xs text-ardoise">{r.sub}</span>
               </li>
             ))}
@@ -165,7 +183,7 @@ export default function Panel({ city, cities, stations, selected, status, update
 
         {status !== 'loading' && city?.empty && (
           <p className="rounded-2xl bg-brume p-4 text-sm leading-relaxed text-ardoise">
-            JCDecaux ne publie plus de données pour {city.label} en ce moment. Choisissez une autre ville.
+            JCDecaux ne publie plus de données pour {city.company} ({city.label}) en ce moment. Choisissez une autre compagnie.
           </p>
         )}
 
