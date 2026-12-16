@@ -1,39 +1,48 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700;900&family=Roboto:wght@100;300;400;500;700;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-::-webkit-scrollbar {
-  width: 0px;
-  height: 5px;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: #a3a3a3;
-  border-radius: 10px;
-  height: 200px;
-}
-
-::-webkit-scrollbar-track {
-  background-color: transparent;
-}
-
-.rotate_xz {
-  animation: rotation 1s infinite linear;
-}
-
-@keyframes rotation {
-  from {
-    transform: rotateY(0deg);
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-brume font-lato text-encre antialiased;
+    margin: 0;
   }
-  to {
-    transform: rotateY(360deg);
+  :focus-visible { outline: 3px solid #2E6B5E; outline-offset: 2px; }
+  button { -webkit-tap-highlight-color: transparent; }
+}
+
+@layer components {
+  .verre {
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+  .etiquette {
+    @apply font-roboto text-xs font-medium uppercase tracking-[0.1em] text-ardoise;
+  }
+  .defilement {
+    scrollbar-width: thin;
+    scrollbar-color: #C9C4BA transparent;
+  }
+  .sr-only-focusable:not(:focus) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  }
+}
+
+@keyframes halo { 0% { transform: scale(.7); opacity: .5 } 100% { transform: scale(2.2); opacity: 0 } }
+@keyframes trace { from { stroke-dashoffset: 120 } to { stroke-dashoffset: 0 } }
+@keyframes respire { 0%, 100% { opacity: .45 } 50% { opacity: 1 } }
+.anim-halo { animation: halo 1.6s cubic-bezier(.22,1,.36,1) 2; }
+.anim-trace { stroke-dasharray: 120; animation: trace 1.1s cubic-bezier(.22,1,.36,1) both; }
+.anim-respire { animation: respire 1.6s ease-in-out infinite; }
+
+.mapboxgl-ctrl-logo, .mapboxgl-ctrl-attrib { opacity: .7; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
 }
