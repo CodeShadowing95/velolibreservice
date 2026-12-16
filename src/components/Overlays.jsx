@@ -40,15 +40,18 @@ export function FlightBadge({ flight }) {
 }
 FlightBadge.propTypes = { flight: PropTypes.object }
 
-export function Legend() {
+export function Legend({ mode, elecOnly, hidden }) {
+  const what = mode === 'place' ? 'places' : elecOnly ? 'vélos élec.' : 'vélos'
+  const none = mode === 'place' ? 'aucune place' : elecOnly ? 'aucun vélo élec.' : 'aucun vélo'
   return (
-    <div className="verre pointer-events-auto absolute bottom-6 right-6 z-10 hidden items-center gap-3.5 rounded-full px-4 py-2.5 font-roboto text-xs text-encre lg:flex">
-      <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-full bg-sauge" />5 vélos et +</span>
+    <div className={`verre pointer-events-auto absolute bottom-6 right-6 z-10 hidden items-center gap-3.5 rounded-full px-4 py-2.5 font-roboto text-xs text-encre transition-opacity duration-300 lg:flex ${hidden ? 'opacity-0' : ''}`} aria-hidden={hidden}>
+      <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-full bg-sauge" />5 {what} et +</span>
       <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-full bg-abricot" />1 à 4</span>
-      <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-galet" />aucun vélo ou fermée</span>
+      <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-galet" />{none} ou fermée</span>
     </div>
   )
 }
+Legend.propTypes = { mode: PropTypes.string.isRequired, elecOnly: PropTypes.bool, hidden: PropTypes.bool }
 
 export function Toast({ message, action, onAction }) {
   return (

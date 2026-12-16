@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import { CardIcon, CloseIcon, RouteIcon, ShareIcon } from './Icons'
+import { AlertIcon, CardIcon, CloseIcon, RouteIcon, ShareIcon } from './Icons'
+import { amount, unit } from '../lib/availability'
+import { formatKm } from '../lib/geo'
 
 function Stat({ value, label, tone }) {
   const t = tone === 'menthe' ? 'bg-menthe text-sauge-fonce' : 'bg-brume text-encre'
@@ -13,7 +15,7 @@ function Stat({ value, label, tone }) {
 }
 Stat.propTypes = { value: PropTypes.number.isRequired, label: PropTypes.string.isRequired, tone: PropTypes.string }
 
-export default function StationCard({ station, cityLabel, onClose, onShare }) {
+export default function StationCard({ station, cityLabel, onClose, onShare, mode, elecOnly, fallback, onSelect }) {
   const [copied, setCopied] = useState(false)
   const lastRef = useRef(null)
   if (station) lastRef.current = station
@@ -30,6 +32,11 @@ export default function StationCard({ station, cityLabel, onClose, onShare }) {
 
   const status = !s ? '' : !s.open ? 'Station fermée' : !s.connected ? 'Ouverte · hors connexion' : 'Ouverte · données en direct'
   const statusColor = s && s.open ? 'text-sauge' : 'text-abricot-texte'
+  const n = s ? amount(s, mode, elecOnly) : 0
+  const lastFallback = useRef(null)
+  if (station) lastFallback.current = fallback
+  const plan = station ? fallback : lastFallback.current
+  const need = mode === 'place' ? 'place libre' : elecOnly ? 'vélo électrique' : 'vélo'
   const route = s ? `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=walking` : '#'
 
   return (
@@ -54,11 +61,24 @@ export default function StationCard({ station, cityLabel, onClose, onShare }) {
             </button>
           </div>
 
+          {plan && n <= 1 && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-abricot/15 px-4 py-3">
+              <AlertIcon width={18} height={18} className="shrink-0 text-abricot-texte" />
+              <p className="min-w-0 flex-1 text-sm leading-snug">
+                <b>{!s.open ? 'Station fermée.' : n === 0 ? `Plus aucun ${need} ici.` : `Un seul ${need} : il peut partir avant vous.`}</b>{' '}
+                Plan B : <b>{plan.station.name}</b> à {formatKm(plan.km)}, {plan.n} {unit(mode, elecOnly, plan.n)}.
+              </p>
+              <button type="button" onClick={() => onSelect(plan.station)} className="h-9 shrink-0 rounded-full bg-encre px-4 text-sm font-bold text-white hover:bg-encre/85">
+                Y aller
+              </button>
+            </div>
+          )}
+
           <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
             <div className="flex flex-1 gap-2.5">
-              <Stat value={s.mech} label="mécaniques" tone="menthe" />
-              <Stat value={s.elec} label="électriques" tone="menthe" />
-              <Stat value={s.stands} label="places libres" />
+              <Stat value={s.mech} label="mécaniques" tone={mode === 'velo' && !elecOnly ? 'menthe' : undefined} />
+              <Stat value={s.elec} label="électriques" tone={mode === 'velo' ? 'menthe' : undefined} />
+              <Stat value={s.stands} label="places libres" tone={mode === 'place' ? 'menthe' : undefined} />
             </div>
             <div className="flex gap-2.5 sm:flex-col sm:justify-center">
               <a href={route} target="_blank" rel="noopener noreferrer" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-sauge px-5 text-[15px] font-bold text-white hover:bg-sauge-fonce">
@@ -85,4 +105,8 @@ StationCard.propTypes = {
   cityLabel: PropTypes.string,
   onClose: PropTypes.func.isRequired,
   onShare: PropTypes.func.isRequired,
+  mode: PropTypes.oneOf(['velo', 'place']).isRequired,
+  elecOnly: PropTypes.bool.isRequired,
+  fallback: PropTypes.object,
+  onSelect: PropTypes.func.isRequired,
 }
