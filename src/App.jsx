@@ -3,6 +3,7 @@ import MapView from './components/MapView'
 import Panel from './components/Panel'
 import StationCard from './components/StationCard'
 import MapControls from './components/MapControls'
+import CityChips from './components/CityChips'
 import { MAPBOX_TOKEN } from './lib/env'
 import { FlightBadge, Intro, Legend, Toast } from './components/Overlays'
 import TripPlanner from './components/TripPlanner'
@@ -324,6 +325,7 @@ export default function App() {
         hiddenOnMobile={panelOpen}
       />
 
+      <CityChips city={city} cities={cities} onCity={chooseCity} hiddenOnMobile={panelOpen} />
       <FlightBadge flight={flight} />
       <Legend mode={mode} elecOnly={elecOnly} hidden={view === 'pouls'} />
       <StationCard
