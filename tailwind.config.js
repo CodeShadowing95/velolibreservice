@@ -20,6 +20,7 @@ export default {
       },
       boxShadow: {
         doux: '0 8px 30px rgba(23,33,43,.08)',
+        badge: '0 2px 10px rgba(23,33,43,.16)',
         panneau: '0 12px 40px rgba(23,33,43,.10)',
         fiche: '0 18px 50px rgba(23,33,43,.16)',
       },

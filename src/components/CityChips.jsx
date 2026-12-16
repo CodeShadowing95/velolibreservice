@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { ChevronIcon } from './Icons'
+import CompanyLogo from './CompanyLogo'
 
 const Arrow = ({ dir, ...props }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
@@ -55,7 +56,8 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
 
   const choose = (c) => { onCity(c); setOpen(false) }
 
-  const chip = (on) => `flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-bold shadow-doux transition-colors duration-300
+  // Chaque badge porte sa propre ombre ; la rangée n'en a aucune.
+  const chip = (on, logo = true) => `flex h-10 shrink-0 items-center gap-2 rounded-full ${logo ? 'pl-1.5 pr-4' : 'px-4'} text-sm font-bold shadow-badge transition-colors duration-300
     ${on ? 'bg-sauge text-white' : 'verre text-encre hover:bg-white'}`
 
   if (!cities.length) return null
@@ -68,19 +70,20 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
     >
       <div
         ref={rowRef}
-        className="flex gap-2 overflow-x-auto scroll-smooth pb-2 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
+        className="-mx-3 -mt-3 flex gap-2 overflow-x-auto scroll-smooth px-3 pb-4 pt-3 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
         style={{ maskImage: `linear-gradient(to right, ${edges.left ? 'transparent, #000 56px' : '#000'}, ${edges.right ? '#000 calc(100% - 56px), transparent' : '#000'})` }}
       >
         {active.map((c) => {
           const on = c.name === city?.name
           return (
             <button key={c.name} type="button" aria-pressed={on} onClick={() => choose(c)} title={`${c.company}, ${c.label} : ${c.count} stations`} className={chip(on)}>
+              <CompanyLogo name={c.name} className="!rounded-full" />
               {c.company}
               <span className="text-xs font-normal opacity-80">{c.label}</span>
             </button>
           )
         })}
-        <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((v) => !v)} className={`${chip(false)} font-normal text-ardoise`}>
+        <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((v) => !v)} className={`${chip(false, false)} font-normal text-ardoise`}>
           Toutes les compagnies
           <ChevronIcon width={16} height={16} className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
         </button>
@@ -93,7 +96,7 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
           onClick={() => scrollBy(dir === 'left' ? -1 : 1)}
           aria-label={dir === 'left' ? 'Compagnies précédentes' : 'Compagnies suivantes'}
           tabIndex={-1}
-          className={`verre absolute top-0 grid h-10 w-10 place-items-center rounded-full text-encre shadow-doux transition-opacity duration-300 hover:bg-white ${dir === 'left' ? 'left-0' : 'right-0'} ${edges[dir] ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+          className={`verre absolute top-0 grid h-10 w-10 place-items-center rounded-full text-encre shadow-badge transition-opacity duration-300 hover:bg-white ${dir === 'left' ? 'left-0' : 'right-0'} ${edges[dir] ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
         >
           <Arrow dir={dir} />
         </button>
@@ -108,6 +111,7 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
               return (
                 <li key={c.name}>
                   <button type="button" aria-pressed={on} onClick={() => choose(c)} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-200 ${on ? 'bg-sauge text-white' : 'hover:bg-white'}`}>
+                    <CompanyLogo name={c.name} size="md" className="border border-ligne" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-bold">{c.company}</span>
                       <span className={`block truncate text-xs ${on ? 'opacity-90' : 'text-ardoise'}`}>{c.label}{c.country ? `, ${c.country}` : ''}</span>

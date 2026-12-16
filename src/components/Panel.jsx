@@ -1,6 +1,7 @@
 import { useDeferredValue, useId, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Logo, PulseIcon, RouteIcon, SearchIcon, PinIcon } from './Icons'
+import CompanyLogo from './CompanyLogo'
 import ModeToggle from './ModeToggle'
 import { distanceKm, formatKm } from '../lib/geo'
 import { amount, levelOf } from '../lib/availability'
@@ -87,6 +88,7 @@ export default function Panel({ city, cities, stations, selected, status, update
 
       {city && (
         <div className="hidden items-center gap-3 rounded-2xl bg-menthe px-4 py-3 md:flex">
+          <CompanyLogo name={city.name} size="lg" />
           <div className="min-w-0 flex-1">
             <p className="etiquette text-sauge-fonce">Compagnie</p>
             <p className="truncate text-lg font-black leading-tight text-encre">{city.company}</p>
