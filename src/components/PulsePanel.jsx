@@ -24,9 +24,9 @@ function Sparkline({ series, t }) {
   const line = series.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join('')
   return (
     <svg viewBox="0 0 300 56" preserveAspectRatio="none" className="h-14 w-full" aria-hidden="true">
-      <path d={`${line}L300,56L0,56Z`} fill="#DCEBE5" />
-      <path d={line} fill="none" stroke="#2E6B5E" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-      <line x1={x(t)} x2={x(t)} y1="0" y2="56" stroke="#17212B" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <path d={`${line}L300,56L0,56Z`} className="fill-menthe" />
+      <path d={line} fill="none" className="stroke-sauge" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      <line x1={x(t)} x2={x(t)} y1="0" y2="56" className="stroke-encre" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
@@ -106,7 +106,7 @@ export default function PulsePanel({ city, stations, getMap }) {
   }
 
   if (state.status === 'loading') {
-    return <div className="anim-respire h-40 rounded-2xl bg-white/70" role="status" aria-label="Chargement du pouls" />
+    return <div className="anim-respire h-40 rounded-2xl bg-surface/70" role="status" aria-label="Chargement du pouls" />
   }
 
   if (!ready) {
@@ -132,14 +132,14 @@ export default function PulsePanel({ city, stations, getMap }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex items-center gap-3">
-        <button type="button" onClick={play} aria-label={playing ? 'Pause' : 'Lecture'} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-sauge text-white hover:bg-sauge-fonce">
+        <button type="button" onClick={play} aria-label={playing ? 'Pause' : 'Lecture'} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-sauge text-white hover:bg-sauge/85">
           {playing ? <PauseIcon width={18} height={18} /> : <PlayIcon width={18} height={18} />}
         </button>
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="font-roboto text-[28px] font-bold leading-none tabular-nums" aria-live="off">{fmtTime(t)}</span>
           <span className="text-xs text-ardoise">{dayLabel(t)} · {city?.label}</span>
         </div>
-        <button type="button" onClick={() => setSpeed((s) => (s === 1 ? 4 : 1))} aria-label={`Vitesse ${speed === 1 ? 'normale' : 'rapide'}`} className="h-9 rounded-full border border-ligne bg-white px-3 font-roboto text-sm font-bold hover:border-sauge">
+        <button type="button" onClick={() => setSpeed((s) => (s === 1 ? 4 : 1))} aria-label={`Vitesse ${speed === 1 ? 'normale' : 'rapide'}`} className="h-9 rounded-full border border-ligne bg-surface px-3 font-roboto text-sm font-bold hover:border-sauge">
           {speed}×
         </button>
       </div>
@@ -154,12 +154,12 @@ export default function PulsePanel({ city, stations, getMap }) {
           value={t}
           onChange={(e) => { setPlaying(false); tRef.current = Number(e.target.value); setT(Number(e.target.value)) }}
           aria-valuetext={`${fmtTime(t)}, ${dayLabel(t)}`}
-          className="w-full accent-[#2E6B5E]"
+          className="w-full accent-sauge"
         />
         <span className="flex justify-between font-roboto text-[11px] text-ardoise"><span>{fmtTime(start)}</span><span>{fmtTime(end)}</span></span>
       </label>
 
-      <div className="rounded-2xl border border-ligne bg-white p-3">
+      <div className="rounded-2xl border border-ligne bg-surface p-3">
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-bold">≈ {moving.toLocaleString('fr-FR')} vélos en circulation</span>
           <span className="font-roboto text-xs text-ardoise">{Math.round(parked).toLocaleString('fr-FR')} garés</span>
@@ -177,7 +177,7 @@ export default function PulsePanel({ city, stations, getMap }) {
       <div className="flex flex-wrap gap-x-4 gap-y-1.5 font-roboto text-xs text-ardoise">
         <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-full bg-abricot/70 blur-[1px]" />départs</span>
         <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-full bg-sauge/70 blur-[1px]" />arrivées</span>
-        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-sauge-fonce" />taille = vélos garés</span>
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-sauge" />taille = vélos garés</span>
       </div>
     </div>
   )

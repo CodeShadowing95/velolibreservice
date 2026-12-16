@@ -5,6 +5,7 @@ import CompanyLogo from './CompanyLogo'
 import ModeToggle from './ModeToggle'
 import { distanceKm, formatKm } from '../lib/geo'
 import { amount, levelOf } from '../lib/availability'
+import { search } from '../lib/search'
 
 const TABS = [
   { id: 'stations', label: 'Stations', Icon: PinIcon },
@@ -12,11 +13,10 @@ const TABS = [
   { id: 'pouls', label: 'Pouls', Icon: PulseIcon },
 ]
 
-const normalize = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-const DOT = { dispo: 'bg-sauge', peu: 'bg-abricot', vide: 'border-2 border-dashed border-galet bg-white' }
+const DOT = { dispo: 'bg-sauge', peu: 'bg-abricot', vide: 'border-2 border-dashed border-galet bg-surface' }
 const PAGE = 30
 
-export default function Panel({ city, cities, stations, selected, status, updatedAt, onCity, onSelect, expanded, onToggle, view, onView, mode, elecOnly, onMode, onElec, tripView, pulseView }) {
+export default function Panel({ city, cities, stations, selected, status, updatedAt, onCity, onHome, onSelect, expanded, onToggle, view, onView, mode, elecOnly, onMode, onElec, tripView, pulseView }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -32,21 +32,10 @@ export default function Panel({ city, cities, stations, selected, status, update
       .map(({ s, d }) => ({ ...s, dist: d }))
   }, [stations, city])
 
-  // Suggestions : stations de la compagnie courante, puis autres compagnies (par nom
-  // ou par ville), insensible aux accents.
-  const results = useMemo(() => {
-    const q = normalize(deferred.trim())
-    if (q.length < 2) return []
-    const st = sorted
-      .filter((s) => normalize(`${s.name} ${s.address}`).includes(q))
-      .slice(0, 7)
-      .map((s) => ({ type: 'station', key: s.id, label: s.name, sub: s.address || 'Adresse non renseignée', item: s }))
-    const ct = cities
-      .filter((c) => normalize(`${c.company} ${c.label}`).includes(q) && c.name !== city?.name)
-      .slice(0, 3)
-      .map((c) => ({ type: 'city', key: c.name, label: c.company, sub: c.empty ? `${c.label} · pas de données en ce moment` : `${c.label} · ${c.count} stations`, item: c, disabled: c.empty }))
-    return [...st, ...ct]
-  }, [deferred, sorted, cities, city])
+  const results = useMemo(
+    () => search(deferred, { stations: sorted, companies: cities, current: city?.name }),
+    [deferred, sorted, cities, city],
+  )
 
   const choose = (r) => {
     if (!r || r.disabled) return
@@ -70,12 +59,12 @@ export default function Panel({ city, cities, stations, selected, status, update
   return (
     <aside
       aria-label="Villes et stations"
-      className={`verre pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex max-h-[85dvh] flex-col gap-4 rounded-t-[28px] border border-white/90 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 shadow-panneau transition-[transform] duration-500 ease-doux
+      className={`verre pointer-events-auto absolute inset-x-0 bottom-0 z-20 flex max-h-[85dvh] flex-col gap-4 rounded-t-[28px] border border-surface/90 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 shadow-panneau transition-[transform] duration-500 ease-doux
         md:inset-y-6 md:left-6 md:right-auto md:max-h-none md:w-[372px] md:translate-y-0 md:rounded-3xl md:p-6
         ${expanded ? 'translate-y-0' : 'translate-y-[calc(100%-212px)]'}`}
     >
       <button type="button" onClick={onToggle} aria-expanded={expanded} aria-label={expanded ? 'Réduire le panneau' : 'Agrandir le panneau'} className="mx-auto flex h-6 w-16 items-center justify-center md:hidden">
-        <span className="h-[5px] w-10 rounded-full bg-[#D7D2C8]" />
+        <span className="h-[5px] w-10 rounded-full bg-galet/50" />
       </button>
 
       <header className="flex items-center gap-3 max-md:sr-only">
@@ -94,11 +83,10 @@ export default function Panel({ city, cities, stations, selected, status, update
             <p className="truncate text-lg font-black leading-tight text-encre">{city.company}</p>
             <p className="truncate text-xs text-encre/80">{city.label}{city.country ? `, ${city.country}` : ''}</p>
           </div>
-          {!city.empty && (
-            <p className="shrink-0 text-right font-roboto text-xs text-encre/80">
-              <span className="block text-base font-medium text-encre">{city.count}</span>stations
-            </p>
-          )}
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            {!city.empty && <p className="font-roboto text-xs text-encre/80"><span className="text-base font-medium text-encre">{city.count}</span> stations</p>}
+            {onHome && <button type="button" onClick={onHome} className="rounded-full bg-surface px-3 py-1 text-xs font-bold text-encre shadow-badge hover:text-sauge-fonce">Changer</button>}
+          </div>
         </div>
       )}
 
@@ -112,7 +100,7 @@ export default function Panel({ city, cities, stations, selected, status, update
             aria-selected={view === id}
             aria-controls={`${listId}-vue`}
             onClick={() => onView(id)}
-            className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-bold transition-colors duration-300 ${view === id ? 'bg-white text-encre shadow-doux' : 'text-ardoise hover:text-encre'}`}
+            className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-bold transition-colors duration-300 ${view === id ? 'bg-pastille text-encre shadow-doux' : 'text-ardoise hover:text-encre'}`}
           >
             <Icon width={16} height={16} /> {label}
           </button>
@@ -146,7 +134,7 @@ export default function Panel({ city, cities, stations, selected, status, update
           />
         </div>
         {showList && (
-          <ul id={`${listId}-list`} role="listbox" className="defilement absolute inset-x-0 top-[calc(100%+8px)] z-30 max-h-80 overflow-auto rounded-2xl border border-ligne bg-white p-1.5 shadow-fiche">
+          <ul id={`${listId}-list`} role="listbox" className="defilement absolute inset-x-0 top-[calc(100%+8px)] z-30 max-h-80 overflow-auto rounded-2xl border border-ligne bg-surface p-1.5 shadow-fiche">
             {results.map((r, i) => (
               <li
                 key={r.key}
@@ -177,7 +165,7 @@ export default function Panel({ city, cities, stations, selected, status, update
 
         {status === 'loading' && (
           <ul className="flex flex-col gap-2" aria-label="Chargement des stations">
-            {Array.from({ length: 6 }, (_, i) => <li key={i} className="anim-respire h-12 rounded-2xl bg-white/70" />)}
+            {Array.from({ length: 6 }, (_, i) => <li key={i} className="anim-respire h-12 rounded-2xl bg-surface/70" />)}
           </ul>
         )}
 
@@ -214,7 +202,7 @@ export default function Panel({ city, cities, stations, selected, status, update
             })}
             {sorted.length > limit && (
               <li>
-                <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="mt-1 w-full rounded-2xl py-2.5 text-sm font-bold text-sauge hover:bg-brume">
+                <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="mt-1 w-full rounded-2xl py-2.5 text-sm font-bold text-sauge-fonce hover:bg-brume">
                   Afficher {Math.min(PAGE, sorted.length - limit)} stations de plus
                 </button>
               </li>
@@ -245,6 +233,7 @@ Panel.propTypes = {
   status: PropTypes.string.isRequired,
   updatedAt: PropTypes.instanceOf(Date),
   onCity: PropTypes.func.isRequired,
+  onHome: PropTypes.func,
   onSelect: PropTypes.func.isRequired,
   expanded: PropTypes.bool.isRequired,
   onToggle: PropTypes.func.isRequired,

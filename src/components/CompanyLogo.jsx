@@ -12,7 +12,7 @@ const SIZES = {
 export default function CompanyLogo({ name, size = 'sm', className = '' }) {
   return (
     <span className={`grid shrink-0 place-items-center overflow-hidden bg-white ${SIZES[size]} ${className}`}>
-      <img src={companyLogo(name)} alt="" loading="lazy" decoding="async" className="max-h-full max-w-full rounded-[inherit] object-contain" />
+      <img src={companyLogo(name)} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
     </span>
   )
 }

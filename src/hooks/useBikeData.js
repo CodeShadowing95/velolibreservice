@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchAllStations, fetchContracts, normalizeStation } from '../lib/api'
 import { CITY_META, cityLabel, companyLabel } from '../lib/cities'
+import { companyStats } from '../lib/stats'
 
 const REFRESH_MS = 60_000
 
@@ -79,8 +80,7 @@ export function useBikeData() {
           label: cityLabel(name),
           company: companyLabel(name, contract?.commercial_name),
           country: meta.country ?? contract?.country_code ?? '',
-          count: list.length,
-          bikes: list.reduce((n, s) => n + s.bikes, 0),
+          ...companyStats(list),
           center,
           box,
           empty: list.length === 0,
