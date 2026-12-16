@@ -9,7 +9,8 @@ const Arrow = ({ dir, ...props }) => (
 )
 Arrow.propTypes = { dir: PropTypes.oneOf(['left', 'right']).isRequired }
 
-// Badges des villes posés sur la carte, à la manière des catégories de Google Maps.
+// Badges des compagnies (Vélo'v, Villo!…) posés sur la carte : chaque badge affiche
+// les stations de la compagnie choisie.
 export default function CityChips({ city, cities, onCity, hiddenOnMobile = false }) {
   const [open, setOpen] = useState(false)
   const [edges, setEdges] = useState({ left: false, right: false })
@@ -62,7 +63,7 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
   return (
     <nav
       ref={ref}
-      aria-label="Villes"
+      aria-label="Compagnies de vélos en libre-service"
       className={`absolute left-4 right-[76px] top-4 z-20 transition-opacity duration-300 md:left-[420px] md:right-[96px] md:top-6 md:visible md:opacity-100 ${hiddenOnMobile ? 'invisible opacity-0' : ''}`}
     >
       <div
@@ -73,14 +74,14 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
         {active.map((c) => {
           const on = c.name === city?.name
           return (
-            <button key={c.name} type="button" aria-pressed={on} onClick={() => choose(c)} title={`${c.count} stations`} className={chip(on)}>
-              {c.label}
-              <span className="font-roboto text-xs font-normal opacity-75">{c.count}</span>
+            <button key={c.name} type="button" aria-pressed={on} onClick={() => choose(c)} title={`${c.company}, ${c.label} : ${c.count} stations`} className={chip(on)}>
+              {c.company}
+              <span className="text-xs font-normal opacity-80">{c.label}</span>
             </button>
           )
         })}
         <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((v) => !v)} className={`${chip(false)} font-normal text-ardoise`}>
-          Toutes les villes
+          Toutes les compagnies
           <ChevronIcon width={16} height={16} className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
         </button>
       </div>
@@ -90,7 +91,7 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
           key={dir}
           type="button"
           onClick={() => scrollBy(dir === 'left' ? -1 : 1)}
-          aria-label={dir === 'left' ? 'Villes précédentes' : 'Villes suivantes'}
+          aria-label={dir === 'left' ? 'Compagnies précédentes' : 'Compagnies suivantes'}
           tabIndex={-1}
           className={`verre absolute top-0 grid h-10 w-10 place-items-center rounded-full text-encre shadow-doux transition-opacity duration-300 hover:bg-white ${dir === 'left' ? 'left-0' : 'right-0'} ${edges[dir] ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
         >
@@ -99,21 +100,30 @@ export default function CityChips({ city, cities, onCity, hiddenOnMobile = false
       ))}
 
       {open && (
-        <div className="verre defilement absolute left-0 top-12 max-h-[60dvh] w-[min(420px,100%)] overflow-auto rounded-2xl p-4 shadow-fiche">
-          <p className="etiquette mb-2">En service</p>
-          <div className="flex flex-wrap gap-2">
-            {active.map((c) => (
-              <button key={c.name} type="button" onClick={() => choose(c)} className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold ${c.name === city?.name ? 'bg-sauge text-white' : 'border border-ligne bg-white hover:border-sauge'}`}>
-                {c.label}<span className="font-roboto text-xs font-normal opacity-75">{c.count}</span>
-              </button>
-            ))}
-          </div>
+        <div className="verre defilement absolute left-0 top-12 max-h-[60dvh] w-[min(440px,100%)] overflow-auto rounded-2xl p-3 shadow-fiche">
+          <p className="etiquette mb-1 px-2 pt-1">Compagnies en service</p>
+          <ul>
+            {active.map((c) => {
+              const on = c.name === city?.name
+              return (
+                <li key={c.name}>
+                  <button type="button" aria-pressed={on} onClick={() => choose(c)} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-200 ${on ? 'bg-sauge text-white' : 'hover:bg-white'}`}>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold">{c.company}</span>
+                      <span className={`block truncate text-xs ${on ? 'opacity-90' : 'text-ardoise'}`}>{c.label}{c.country ? `, ${c.country}` : ''}</span>
+                    </span>
+                    <span className={`shrink-0 font-roboto text-xs ${on ? 'opacity-90' : 'text-ardoise'}`}>{c.count} stations</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
           {empty.length > 0 && (
             <>
-              <p className="etiquette mb-2 mt-4">Pas de données en ce moment</p>
-              <div className="flex flex-wrap gap-2">
+              <p className="etiquette mb-2 mt-3 px-2">Pas de données en ce moment</p>
+              <div className="flex flex-wrap gap-2 px-2 pb-1">
                 {empty.map((c) => (
-                  <span key={c.name} className="flex h-9 items-center rounded-full border border-dashed border-[#C9C4BA] px-3.5 text-sm text-ardoise">{c.label}</span>
+                  <span key={c.name} className="flex h-9 items-center rounded-full border border-dashed border-[#C9C4BA] px-3.5 text-sm text-ardoise">{c.company === c.label ? c.label : `${c.company} · ${c.label}`}</span>
                 ))}
               </div>
             </>

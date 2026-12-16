@@ -330,7 +330,7 @@ export default function App() {
       <Legend mode={mode} elecOnly={elecOnly} hidden={view === 'pouls'} />
       <StationCard
         station={view === 'pouls' ? null : selected}
-        cityLabel={city?.label ?? ''}
+        cityLabel={city ? `${city.company} · ${city.label}` : ''}
         onClose={() => setSelectedId(null)}
         onShare={share}
         mode={mode}
