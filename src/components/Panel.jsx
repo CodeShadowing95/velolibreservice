@@ -1,13 +1,21 @@
 import { useDeferredValue, useId, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
-import { ChevronIcon, Logo, SearchIcon } from './Icons'
+import { ChevronIcon, Logo, PulseIcon, RouteIcon, SearchIcon, PinIcon } from './Icons'
+import ModeToggle from './ModeToggle'
 import { distanceKm, formatKm } from '../lib/geo'
+import { amount, levelOf } from '../lib/availability'
+
+const TABS = [
+  { id: 'stations', label: 'Stations', Icon: PinIcon },
+  { id: 'trajet', label: 'Trajet', Icon: RouteIcon },
+  { id: 'pouls', label: 'Pouls', Icon: PulseIcon },
+]
 
 const normalize = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 const DOT = { dispo: 'bg-sauge', peu: 'bg-abricot', vide: 'border-2 border-dashed border-galet bg-white' }
 const PAGE = 30
 
-export default function Panel({ city, cities, stations, selected, status, updatedAt, onCity, onSelect, expanded, onToggle }) {
+export default function Panel({ city, cities, stations, selected, status, updatedAt, onCity, onSelect, expanded, onToggle, view, onView, mode, elecOnly, onMode, onElec, tripView, pulseView }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -79,6 +87,27 @@ export default function Panel({ city, cities, stations, selected, status, update
         </div>
       </header>
 
+      <div role="tablist" aria-label="Vues" className="flex gap-1 rounded-2xl bg-brume p-1">
+        {TABS.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`${listId}-tab-${id}`}
+            aria-selected={view === id}
+            aria-controls={`${listId}-vue`}
+            onClick={() => onView(id)}
+            className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-bold transition-colors duration-300 ${view === id ? 'bg-white text-encre shadow-doux' : 'text-ardoise hover:text-encre'}`}
+          >
+            <Icon width={16} height={16} /> {label}
+          </button>
+        ))}
+      </div>
+
+      <div id={`${listId}-vue`} role="tabpanel" aria-labelledby={`${listId}-tab-${view}`} className="flex min-h-0 flex-1 flex-col gap-4">
+      {view === 'trajet' && tripView}
+      {view === 'pouls' && pulseView}
+      {view === 'stations' && (<>
       <div className="relative">
         <label htmlFor={`${listId}-input`} className="sr-only">Rechercher une station ou une ville</label>
         <div className="flex h-[50px] items-center gap-2.5 rounded-2xl border border-ligne bg-brume px-4 focus-within:border-sauge">
@@ -158,9 +187,10 @@ export default function Panel({ city, cities, stations, selected, status, update
       </section>
 
       <section aria-labelledby={`${listId}-stations`} className="flex min-h-0 flex-1 flex-col gap-2">
-        <div className="flex items-baseline justify-between">
+        <ModeToggle mode={mode} elecOnly={elecOnly} onMode={onMode} onElec={onElec} />
+        <div className="mt-1 flex items-baseline justify-between">
           <h2 id={`${listId}-stations`} className="etiquette">{city ? `Au centre de ${city.label}` : 'Stations'}</h2>
-          <span className="font-roboto text-xs text-ardoise">vélos · places</span>
+          <span className="font-roboto text-xs text-ardoise">{mode === 'place' ? 'places · vélos' : elecOnly ? 'élec. · places' : 'vélos · places'}</span>
         </div>
 
         {status === 'loading' && (
@@ -187,14 +217,14 @@ export default function Panel({ city, cities, stations, selected, status, update
                     aria-current={on || undefined}
                     className={`flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left transition-colors duration-300 ${on ? 'bg-menthe' : 'hover:bg-brume'}`}
                   >
-                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT[s.level]}`} aria-hidden="true" />
+                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT[levelOf(amount(s, mode, elecOnly))]}`} aria-hidden="true" />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-sm font-bold">{s.name}</span>
                       <span className="truncate text-xs text-ardoise">{s.address || 'Adresse non renseignée'}{s.dist != null ? ` · ${formatKm(s.dist)}` : ''}</span>
                     </span>
                     <span className="font-roboto text-sm font-bold tabular-nums">
-                      {s.bikes}<span className="font-normal text-ardoise"> · {s.stands}</span>
-                      <span className="sr-only"> vélos, {s.stands} places libres{s.open ? '' : ', station fermée'}</span>
+                      <span aria-hidden="true">{mode === 'place' ? s.stands : elecOnly ? s.elec : s.bikes}<span className="font-normal text-ardoise"> · {mode === 'place' ? s.bikes : s.stands}</span></span>
+                      <span className="sr-only">, {s.bikes} vélos dont {s.elec} électriques, {s.stands} places libres{s.open ? '' : ', station fermée'}</span>
                     </span>
                   </button>
                 </li>
@@ -210,6 +240,8 @@ export default function Panel({ city, cities, stations, selected, status, update
           </ul>
         )}
       </section>
+      </>)}
+      </div>
 
       <footer className="hidden flex-col gap-1 font-roboto text-[11px] leading-relaxed text-ardoise md:flex">
         <span>Données JCDecaux{time ? `, mises à jour à ${time}` : ''}</span>
@@ -234,4 +266,12 @@ Panel.propTypes = {
   onSelect: PropTypes.func.isRequired,
   expanded: PropTypes.bool.isRequired,
   onToggle: PropTypes.func.isRequired,
+  view: PropTypes.string.isRequired,
+  onView: PropTypes.func.isRequired,
+  mode: PropTypes.oneOf(['velo', 'place']).isRequired,
+  elecOnly: PropTypes.bool.isRequired,
+  onMode: PropTypes.func.isRequired,
+  onElec: PropTypes.func.isRequired,
+  tripView: PropTypes.node,
+  pulseView: PropTypes.node,
 }

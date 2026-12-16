@@ -17,10 +17,11 @@ export const dotRadius = (front = 1e9) => {
 }
 export const countOpacity = (front = 1e9) => ['interpolate', ['linear'], ['zoom'], 12.6, 0, 13.2, reveal(front)]
 
-export const clusterLayer = {
+export const clusterLayer = (visible = true) => ({
   id: 'clusters',
   type: 'circle',
   source: SOURCE_ID,
+  layout: vis(visible),
   filter: ['has', 'point_count'],
   paint: {
     'circle-color': SAUGE,
@@ -29,26 +30,30 @@ export const clusterLayer = {
     'circle-stroke-width': 2,
     'circle-radius': ['step', ['get', 'point_count'], 18, 20, 24, 80, 32, 250, 40],
   },
-}
+})
 
-export const clusterCountLayer = {
+export const clusterCountLayer = (visible = true) => ({
   id: 'cluster-count',
   type: 'symbol',
   source: SOURCE_ID,
   filter: ['has', 'point_count'],
   layout: {
+    ...vis(visible),
     'text-field': ['to-string', ['get', 'point_count']],
     'text-font': FONT,
     'text-size': 13,
     'text-allow-overlap': true,
   },
   paint: { 'text-color': '#1F4C42' },
-}
+})
 
-export const dotLayer = (selectedId) => ({
+const vis = (visible) => ({ visibility: visible ? 'visible' : 'none' })
+
+export const dotLayer = (selectedId, visible = true) => ({
   id: 'station-dot',
   type: 'circle',
   source: SOURCE_ID,
+  layout: vis(visible),
   filter: ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'id'], selectedId ?? '']],
   paint: {
     'circle-radius': dotRadius(),
@@ -59,14 +64,15 @@ export const dotLayer = (selectedId) => ({
   },
 })
 
-export const countLayer = (selectedId) => ({
+export const countLayer = (selectedId, visible = true) => ({
   id: 'station-count',
   type: 'symbol',
   source: SOURCE_ID,
   minzoom: 12.5,
   filter: ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'id'], selectedId ?? '']],
   layout: {
-    'text-field': ['to-string', ['get', 'bikes']],
+    ...vis(visible),
+    'text-field': ['to-string', ['get', 'value']],
     'text-font': FONT,
     'text-size': ['interpolate', ['linear'], ['zoom'], 13, 11, 16, 14],
     'text-allow-overlap': true,
@@ -78,13 +84,42 @@ export const countLayer = (selectedId) => ({
   },
 })
 
+// Trajet : marche en pointillés, vélo en trait plein sauge sur un liseré blanc.
+export const TRIP_SOURCE = 'trajet'
+export const tripCasingLayer = {
+  id: 'trajet-lisere',
+  type: 'line',
+  source: TRIP_SOURCE,
+  filter: ['==', ['get', 'kind'], 'bike'],
+  layout: { 'line-cap': 'round', 'line-join': 'round' },
+  paint: { 'line-color': '#FFFFFF', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 6, 16, 12] },
+}
+export const tripBikeLayer = {
+  id: 'trajet-velo',
+  type: 'line',
+  source: TRIP_SOURCE,
+  filter: ['==', ['get', 'kind'], 'bike'],
+  layout: { 'line-cap': 'round', 'line-join': 'round' },
+  paint: { 'line-color': SAUGE, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 3.5, 16, 7] },
+}
+export const tripWalkLayer = {
+  id: 'trajet-marche',
+  type: 'line',
+  source: TRIP_SOURCE,
+  filter: ['==', ['get', 'kind'], 'walk'],
+  layout: { 'line-cap': 'round', 'line-join': 'round' },
+  paint: { 'line-color': ENCRE, 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 16, 4.5], 'line-dasharray': [0, 2] },
+}
+
+const setPaint = (map, layer, prop, value) => { if (map.getLayer(layer)) map.setPaintProperty(layer, prop, value) }
+
 // Fait apparaître les stations en vague, du centre vers l'extérieur (≈ 900 ms).
 export function playWave(map, maxKm, { reduced = false } = {}) {
   if (!map?.getLayer('station-dot')) return () => {}
   const end = () => {
     if (!map.getLayer('station-dot')) return
-    map.setPaintProperty('station-dot', 'circle-radius', dotRadius())
-    map.setPaintProperty('station-count', 'text-opacity', countOpacity())
+    setPaint(map, 'station-dot', 'circle-radius', dotRadius())
+    setPaint(map, 'station-count', 'text-opacity', countOpacity())
   }
   if (reduced) { end(); return () => {} }
   const total = Math.min(maxKm, 8) + WAVE_KM
@@ -96,12 +131,12 @@ export function playWave(map, maxKm, { reduced = false } = {}) {
     const t = Math.min(1, (now - t0) / duration)
     const front = t < 1 ? ease(t) * total : 1e9
     if (!map.getLayer('station-dot')) return
-    map.setPaintProperty('station-dot', 'circle-radius', dotRadius(front))
-    map.setPaintProperty('station-count', 'text-opacity', countOpacity(front))
+    setPaint(map, 'station-dot', 'circle-radius', dotRadius(front))
+    setPaint(map, 'station-count', 'text-opacity', countOpacity(front))
     if (t < 1) raf = requestAnimationFrame(step)
   }
-  map.setPaintProperty('station-dot', 'circle-radius', dotRadius(0))
-  map.setPaintProperty('station-count', 'text-opacity', countOpacity(0))
+  setPaint(map, 'station-dot', 'circle-radius', dotRadius(0))
+  setPaint(map, 'station-count', 'text-opacity', countOpacity(0))
   raf = requestAnimationFrame(step)
   return () => { cancelAnimationFrame(raf); end() }
 }
