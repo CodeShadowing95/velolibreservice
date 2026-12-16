@@ -1,34 +1,53 @@
-# JCDecaux API Client - Application de géolocalisation de stations de vélos en libre-service
+# Bikemapper · vélos en libre-service en temps réel
 
-## Vue d'ensemble
+Carte des stations de vélos en libre-service des réseaux JCDecaux (Lyon, Toulouse, Bruxelles, Séville, Dublin…), avec la disponibilité des vélos mécaniques, électriques et des places libres, mise à jour chaque minute.
 
-![Project Banner](https://i.postimg.cc/8CkWK2GL/image.png)
+En ligne : https://bikemapper.netlify.app
 
-### Description
+## Fonctionnalités
 
-Cet outil permet de consommer l'API de la société JCDecaux, une entreprise spécialisée dans la location de vélos pour la mise en place de systèmes de libre-service. Cet outil est conçu pour faciliter l'utilisation de l'API, en proposant une interface utilisateur intuitive et en fournissant des fonctionnalités supplémentaires comme le stockage des données dans un fichier local pour une utilisation hors connexion.
+- Carte Mapbox avec regroupement des stations, apparition des marqueurs en vague et vol de caméra dont la durée suit la distance parcourue.
+- Recherche accessible (clavier, lecteur d'écran) de stations et de villes, sans tenir compte des accents.
+- Fiche station : vélos mécaniques et électriques, places libres, itinéraire à pied, partage d'un lien direct (`?ville=lyon&station=1002`).
+- Géolocalisation vers la station disponible la plus proche.
+- Cinq styles de carte, mémorisés d'une visite à l'autre.
+- Interface adaptée au mobile (panneau en tiroir) et respect de `prefers-reduced-motion`.
 
-L'utilisateur peut choisir de se connecter à l'API en utilisant sa clé d'API, ce qui lui permettra de récupérer les données actuelles de la société. Les données sont ensuite stockées dans un fichier local pour une utilisation hors connexion, et sont également affichées dans l'interface utilisateur.
-L'utilisateur peut également filtrer les données en fonction de différents paramètres comme la ville ou le contrat, et peut également visualiser les données d'un autre contrat en choisissant celui souhaité dans le menu déroulant. Il peut également effectuer des recherches avancées en utilisant les filtres de recherche, comme la recherche par nom de station ou par adresse de la station.
-Il peut également changer l'apparence de la carte, qui lui propose une panoplie de styles de carte, comme le style standard ou 3D, le style nuit, le style satellite, et peut définir son zoom.
+## Stack
 
-Cet outil est conçu pour être utilisé sur plusieurs appareils, avec une interface utilisateur adaptée à chaque appareil. L'outil est également accessible en mode hors connexion, grâce aux données d'API JCDecaux stockées dans plusieurs fichiers JSON.
-
-En résumé, cet outil permet de faciliter l'utilisation de l'API JCDecaux, en proposant une interface utilisateur intuitive et en fournissant des fonctionnalités supplémentaires pour une meilleure utilisation de l'API.
-
-### Pré-requis
-
-- [Github](https://github.com/)
-- [Node.js](https://nodejs.org/en/)
-- [npm](https://www.npmjs.com/)
-- [Vite](https://vitejs.dev/)
+Vite, React 18, Tailwind CSS, react-map-gl + mapbox-gl, Lato et Roboto via Fontsource, fonction Netlify pour l'API JCDecaux.
 
 ## Installation
 
 ```bash
 npm install
+cp .env.example .env   # puis renseigner les deux variables
+npm run dev
 ```
 
-## Présentation de l'application
+### Variables d'environnement
 
-- [bikemapper](https://bikemapper.netlify.app)
+| Variable | Où | Rôle |
+| --- | --- | --- |
+| `VITE_MAPBOX_TOKEN` | navigateur | Jeton public Mapbox (`pk.…`). Restreignez-le à vos URL dans le tableau de bord Mapbox. |
+| `JCDECAUX_API_KEY` | serveur uniquement | Clé de l'API JCDecaux. Sans préfixe `VITE_`, elle n'est jamais incluse dans le bundle. |
+
+En production, définissez ces deux variables dans les réglages du site Netlify.
+
+## Comment la clé JCDecaux reste privée
+
+Le front appelle `/api/jcdecaux/vls/v3/...` :
+
+- en développement, le proxy de `vite.config.js` ajoute la clé ;
+- en production, la fonction `netlify/functions/jcdecaux.mjs` l'ajoute, n'autorise que les routes `contracts` et `stations`, et met les réponses en cache 30 secondes.
+
+## Scripts
+
+- `npm run dev` : serveur de développement
+- `npm run build` : build de production dans `dist/`
+- `npm run lint` : ESLint
+- `npm run preview` : aperçu du build (sans la fonction Netlify ; utilisez `netlify dev` pour la tester en local)
+
+## Crédits
+
+Conception et développement : Patrick Namegni. Données : API JCDecaux. Fond de carte : Mapbox.
